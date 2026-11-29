@@ -99,7 +99,7 @@ export function WatchForm({ channels, defaultCurrency = "eur" }: { channels: Cha
         {result.underTarget && result.current && (
           <div className="actions">
             <a className="btn" href={result.current.bookingUrl} target="_blank" rel="noopener">
-              Book for {fmt(result.current.price, currency)}
+              See flight from {fmt(result.current.price, currency)}
             </a>
           </div>
         )}

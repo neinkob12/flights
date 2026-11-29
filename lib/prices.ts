@@ -28,6 +28,14 @@ type TpItem = {
   link: string;
 };
 
+// Aviasales caches prices per market. Without an explicit market it is guessed
+// from the origin and can fall back to the Russian market, so set it.
+const MARKET_BY_CURRENCY: Record<string, string> = {
+  eur: "de", usd: "us", gbp: "uk", chf: "ch", cad: "ca", aud: "au", pln: "pl", sek: "se", nok: "no",
+  dkk: "dk", inr: "in", brl: "br", mxn: "mx", try: "tr", jpy: "jp",
+};
+export const marketFor = (currency: string) => MARKET_BY_CURRENCY[currency] ?? "us";
+
 function monthsBetween(from: string, to: string): string[] {
   const out: string[] = [];
   const d = new Date(from.slice(0, 7) + "-01T00:00:00Z");
@@ -73,6 +81,7 @@ export async function searchFares(w: Pick<Watch,
       destination: w.destination,
       departure_at: month,
       currency: w.currency,
+      market: marketFor(w.currency),
       sorting: "price",
       direct: String(w.direct_only),
       one_way: String(oneWay),

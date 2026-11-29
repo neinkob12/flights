@@ -58,6 +58,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ ok: true });
     }
 
+    case "delete":
+      // Removes the watch with its price history and alerts (cascade).
+      await db().from(T.watches).delete().eq("id", id);
+      return NextResponse.json({ ok: true });
+
     case "unpush":
       await update({ push_subscription: null });
       return NextResponse.json({ ok: true });

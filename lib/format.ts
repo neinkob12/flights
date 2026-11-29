@@ -8,8 +8,21 @@ export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const LOCK_TIPS = [
-  "Fares move quickly, so confirm the price on the booking page.",
-  "Flights to or from the US booked 7 or more days out can usually be cancelled free within 24 hours.",
+  "Prices change fast. Check the final price, bags and fees before you pay.",
+  "Booking a US flight directly with the airline 7+ days out? You can usually cancel free within 24 hours. Agencies may differ.",
   "Many airlines offer a paid fare hold at checkout if you need time.",
-  "Bags and seats are not included in this price.",
 ];
+
+export const PARTNER_NOTE = "Partner links. We may earn a commission at no cost to you.";
+
+/** Tag a Travelpayouts link with a sub id per channel, e.g. marker=813694.tg */
+export function withSub(url: string, sub: string): string {
+  try {
+    const u = new URL(url);
+    const m = u.searchParams.get("marker");
+    if (m) u.searchParams.set("marker", `${m.split(".")[0]}.${sub}`);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}

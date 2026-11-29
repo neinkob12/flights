@@ -6,7 +6,7 @@ import { sendPush, pushEnabled } from "./push";
 import { stayLinks, stayDates } from "./stays";
 import { placeName } from "./places";
 import { appUrl } from "./env";
-import { money, day, escapeHtml, LOCK_TIPS } from "./format";
+import { money, day, escapeHtml, LOCK_TIPS, PARTNER_NOTE, withSub } from "./format";
 
 const REALERT_DROP = 0.97;            // re-alert if price drops another 3%
 const REALERT_AFTER_MS = 24 * 3600e3; // or once a day while it stays under target
@@ -46,8 +46,8 @@ export async function alertWatch(w: Watch, fare: Fare, typical: number | null): 
       `${when}, ${escapeHtml(fare.airline)}, ${stops}\n` +
       `${usual} Your limit: ${money(Number(w.max_price), w.currency)}.\n\n` +
       LOCK_TIPS.join("\n\n") +
-      `\n\n<a href="${manage}">Manage this watch</a>`;
-    const buttons = [{ text: `Book flight for ${price}`, url: fare.bookingUrl }];
+      `\n\n${PARTNER_NOTE} <a href="${manage}">Manage this watch</a>`;
+    const buttons = [{ text: `See flight from ${price}`, url: withSub(fare.bookingUrl, "tg") }];
     if (esim) buttons.push({ text: esim.detail, url: esim.url });
     try {
       await sendTelegram(w.telegram_chat_id, text, buttons);
@@ -60,9 +60,9 @@ export async function alertWatch(w: Watch, fare: Fare, typical: number | null): 
   if (w.push_subscription && pushEnabled()) {
     try {
       const r = await sendPush(w.push_subscription, {
-        title: `${route(w)} is ${price}`,
+        title: `${w.destination_name ?? w.destination} for ${price}${saving ? `, ${saving}` : ""}`,
         body: [saving, `${when}, ${fare.airline}, ${stops}.`, "Tap to book."].filter(Boolean).join(". ").replace(".. ", ". "),
-        url: fare.bookingUrl,
+        url: withSub(fare.bookingUrl, "push"),
         tag: `watch-${w.id}`,
       });
       if (r === "gone") await db().from(T.watches).update({ push_subscription: null }).eq("id", w.id);
@@ -81,9 +81,9 @@ export async function alertWatch(w: Watch, fare: Fare, typical: number | null): 
         <p style="color:#6e6e73;margin:0 0 4px">${escapeHtml(route(w))}</p>
         <h1 style="font-size:32px;font-weight:600;letter-spacing:-0.03em;margin:0 0 4px">${price}</h1>
         <p style="color:#6e6e73;margin:0 0 24px">${saving ? `${saving}. ` : ""}${when}, ${escapeHtml(fare.airline)}, ${stops}</p>
-        <a href="${fare.bookingUrl}" style="display:inline-block;background:#1d1d1f;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:500">Book for ${price}</a>
+        <a href="${withSub(fare.bookingUrl, "email")}" style="display:inline-block;background:#1d1d1f;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:500">See flight from ${price}</a>
         ${stayHtml}
-        <p style="color:#6e6e73;font-size:13px;margin:28px 0 0">${LOCK_TIPS.join("<br><br>")}</p>
+        <p style="color:#6e6e73;font-size:13px;margin:28px 0 0">${LOCK_TIPS.join("<br><br>")}<br><br>${PARTNER_NOTE}</p>
         <p style="color:#a1a1a6;font-size:12px;margin:28px 0 0"><a href="${manage}" style="color:#a1a1a6">Manage or stop this watch</a></p>
       </div>`;
     try {
@@ -108,7 +108,12 @@ export async function runCheck(limit = 40, budgetMs = 50_000) {
   if (error) throw error;
 
   const today = new Date().toISOString().slice(0, 10);
-  const result = { checked: 0, alerted: 0, expired: 0, errors: 0 };
+  const result = { checked: 0, alerted: 0, expired: 0, deleted: 0, errors: 0 };
+
+  // Data minimisation: delete watches 30 days after their travel window ended.
+  const cutoff = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const { count } = await db().from(T.watches).delete({ count: "exact" }).lt("depart_to", cutoff);
+  result.deleted = count ?? 0;
 
   for (const w of (data ?? []) as Watch[]) {
     if (Date.now() - started > budgetMs) break;

@@ -81,7 +81,7 @@ Vorgehen pro Account:
 
 ### 2.5 Pflichtangaben vor dem ersten Post
 
-- **Impressum:** Kommerzielle Social-Media-Profile mit Sitz in Deutschland brauchen ein leicht erreichbares Impressum (§ 5 DDG). Aktuell hat die Website keine Impressums- und keine Datenschutzseite. Vor dem Launch `traveltuesday2026.com/impressum` und `/datenschutz` live stellen (siehe RISKS.md, R1). In A2-Bio ggf. kürzen und den Impressums-Link über den Linktree-freien Website-Link erreichbar machen.
+- **Impressum:** Kommerzielle Social-Media-Profile mit Sitz in Deutschland brauchen ein leicht erreichbares Impressum (§ 5 DDG). Aktuell hat die Website keine Impressums- und keine Datenschutzseite. Vor dem Launch `traveltuesday2026.com/impressum` und `/datenschutz` live stellen (siehe RISKS.md, R1). Das Impressum muss von jedem Profil aus mit höchstens zwei Klicks erreichbar sein: über das Website-Feld, oder solange es fehlt, über die Domain in der Bio und einen Footer-Link auf der Startseite.
 - **Kommerzielle Kennzeichnung:** In jedem Post den Schalter "Content-Offenlegung" bzw. "Commercial content disclosure" einschalten, Option "Deine Marke" / "Your brand" (Below bewirbt sein eigenes Produkt und verdient Affiliate-Provision). Nach TikToks eigenen Angaben verändert der Schalter die Ausspielung nicht.
 - **Caption-Zeile** (in jedem Post am Ende):
   - EN: `Below is free. We may earn a commission if you book through our links.`

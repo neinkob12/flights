@@ -30,7 +30,7 @@ export async function POST(req: Request) {
         await sendTelegram(chatId,
           `<b>Watching ${w.origin} to ${w.destination}</b>\n` +
           `Leaving ${w.depart_from} to ${w.depart_to}, alert below ${money(Number(w.max_price), w.currency)}.\n\n` +
-          `Prices are checked every hour. You will get a message here the moment it drops.\n\n/list shows your watches. /stop pauses them.`);
+          `Prices are checked every hour. You will get a message here when it drops below your price.\n\n/list shows your watches. /stop pauses them.`);
       }
     } else if (cmd === "/list") {
       const { data } = await db().from(T.watches).select("*").eq("telegram_chat_id", chatId).eq("active", true);

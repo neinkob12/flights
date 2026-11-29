@@ -10,7 +10,7 @@ export default async function Home() {
     <>
       <section className="hero">
         <h1>Set your price.<br /><span className="muted">We watch the fare.</span></h1>
-        <p className="lede">Pick a route and the most you want to pay. When it drops below, you get a direct booking link on Telegram, as a notification or by email. Free, no account.</p>
+        <p className="lede">Pick a route and the most you want to pay. We check every hour and send you a link to that flight on Telegram, as a notification or by email. Free, no account.</p>
       </section>
       <WatchForm channels={channels()} defaultCurrency={currency} />
       <ol className="steps">
