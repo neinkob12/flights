@@ -3,14 +3,16 @@ import { WatchForm } from "@/components/WatchForm";
 export default function Home() {
   return (
     <>
-      <h1>Set your price.<br /><em>We snipe the fare.</em></h1>
-      <p className="lede">Pick a route, flexible dates and the most you want to pay. The moment it drops below, you get a one-tap booking link on Telegram or email. Free, no account.</p>
+      <section className="hero">
+        <h1>Set your price.<br /><span className="muted">We watch the fare.</span></h1>
+        <p className="lede">Pick a route and the most you want to pay. When it drops below, you get a direct booking link. Free, no account.</p>
+      </section>
       <WatchForm />
-      <div className="how">
-        <div><b>1</b>Tell us the route, dates and your max price.</div>
-        <div><b>2</b>We check prices every hour, worldwide.</div>
-        <div><b>3</b>Price hits? You get a link straight to checkout, plus tips to lock it in.</div>
-      </div>
+      <ol className="steps">
+        <li><div><b>Tell us the trip</b><span>Route, a date window and your maximum price.</span></div></li>
+        <li><div><b>We check every hour</b><span>Hundreds of airlines and agencies, worldwide.</span></div></li>
+        <li><div><b>You book in one tap</b><span>The alert opens checkout with that exact flight.</span></div></li>
+      </ol>
     </>
   );
 }

@@ -10,15 +10,16 @@ type Result = {
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const fmt = (n: number, c: string) => new Intl.NumberFormat("en", { style: "currency", currency: c.toUpperCase(), maximumFractionDigits: 0 }).format(n);
+const fmt = (n: number, c: string) =>
+  new Intl.NumberFormat("en", { style: "currency", currency: c.toUpperCase(), maximumFractionDigits: 0 }).format(n);
 
 export function WatchForm() {
-  const today = new Date();
+  const now = Date.now();
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [tripType, setTripType] = useState<"return" | "one_way">("return");
-  const [from, setFrom] = useState(iso(new Date(today.getTime() + 14 * 864e5)));
-  const [to, setTo] = useState(iso(new Date(today.getTime() + 74 * 864e5)));
+  const [from, setFrom] = useState(iso(new Date(now + 14 * 864e5)));
+  const [to, setTo] = useState(iso(new Date(now + 74 * 864e5)));
   const [nightsMin, setNightsMin] = useState("3");
   const [nightsMax, setNightsMax] = useState("10");
   const [direct, setDirect] = useState(false);
@@ -32,7 +33,8 @@ export function WatchForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!origin || !destination) return setError("Pick both airports from the suggestions.");
+    if (!origin || !destination) return setError("Choose both airports from the suggestions.");
+    if (!maxPrice) return setError("Set the most you want to pay.");
     setBusy(true);
     try {
       const r = await fetch("/api/watches", {
@@ -53,55 +55,104 @@ export function WatchForm() {
 
   if (result) {
     return (
-      <div className="card stack">
-        <span className="pill">Watch created</span>
-        <h2 style={{ margin: 0 }}>{origin} → {destination} under {fmt(Number(maxPrice), currency)}</h2>
-        {result.current ? (
-          <p>Cheapest right now: <b>{fmt(result.current.price, currency)}</b>.{" "}
-            {result.underTarget ? "That's already under your target! 🎯" : "We'll ping you when it drops."}</p>
-        ) : (
-          <p className="note">No recent price for this route yet. We'll keep checking.</p>
-        )}
-        {result.underTarget && result.current && (
-          <a className="btn" href={result.current.bookingUrl} target="_blank" rel="noopener">Book it now for {fmt(result.current.price, currency)}</a>
-        )}
-        {result.telegramUrl && (
-          <a className="btn tg" href={result.telegramUrl} target="_blank" rel="noopener">📲 Connect Telegram for instant alerts</a>
-        )}
-        {result.emailPending && <p className="note">📧 Check your inbox and click <b>Confirm</b> to get email alerts.</p>}
-        <p className="note">Bookmark your <a href={result.manageUrl}>manage link</a> to pause or stop this watch anytime.</p>
-        <button className="btn ghost" onClick={() => setResult(null)}>Watch another flight</button>
+      <div className="enter">
+        <span className="badge on"><span className="dot" />Watching</span>
+        <h2 style={{ marginTop: 16 }}>{origin} to {destination}</h2>
+        <p className="caption" style={{ marginTop: 4 }}>Alert below {fmt(Number(maxPrice), currency)}</p>
+
+        <div className="group" style={{ marginTop: 24 }}>
+          <div className="row">
+            <span className="label">Lowest now</span>
+            <span className="value" style={{ color: "var(--ink-2)" }}>
+              {result.current ? fmt(result.current.price, currency) : "No recent price yet"}
+            </span>
+          </div>
+          {result.current && (
+            <div className="row">
+              <span className="label">Status</span>
+              <span className="value" style={{ color: "var(--ink-2)" }}>
+                {result.underTarget ? "Already below your price" : "Waiting for a drop"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="actions">
+          {result.underTarget && result.current && (
+            <a className="btn" href={result.current.bookingUrl} target="_blank" rel="noopener">
+              Book for {fmt(result.current.price, currency)}
+            </a>
+          )}
+          {result.telegramUrl && (
+            <a className={result.underTarget ? "btn secondary" : "btn"} href={result.telegramUrl} target="_blank" rel="noopener">
+              Get alerts on Telegram
+            </a>
+          )}
+          <button className="btn link" onClick={() => setResult(null)}>Watch another flight</button>
+        </div>
+
+        {result.emailPending && <p className="caption" style={{ marginTop: 16 }}>Confirm the email we just sent to turn on email alerts.</p>}
+        <p className="caption" style={{ marginTop: 16 }}>
+          Keep your <a href={result.manageUrl}>manage link</a> to pause or stop this watch.
+        </p>
       </div>
     );
   }
 
   return (
-    <form className="card grid" onSubmit={submit}>
-      <PlaceInput label="From" value="" onChange={setOrigin} placeholder="Berlin, JFK, London…" />
-      <PlaceInput label="To" value="" onChange={setDestination} placeholder="Lisbon, Bangkok…" />
-      <div className="full">
-        <div className="seg" role="group" aria-label="Trip type">
-          <button type="button" aria-pressed={tripType === "return"} onClick={() => setTripType("return")}>Return</button>
-          <button type="button" aria-pressed={tripType === "one_way"} onClick={() => setTripType("one_way")}>One way</button>
+    <form onSubmit={submit} noValidate>
+      <div className="group">
+        <div className="row"><span className="label">From</span><div className="value"><PlaceInput onChange={setOrigin} placeholder="City or airport" /></div></div>
+        <div className="row"><span className="label">To</span><div className="value"><PlaceInput onChange={setDestination} placeholder="City or airport" /></div></div>
+      </div>
+
+      <div style={{ margin: "12px 0" }}>
+        <div className="segmented" data-value={tripType} role="radiogroup" aria-label="Trip type">
+          <span className="thumb" aria-hidden />
+          <button type="button" role="radio" aria-checked={tripType === "return"} onClick={() => setTripType("return")}>Return</button>
+          <button type="button" role="radio" aria-checked={tripType === "one_way"} onClick={() => setTripType("one_way")}>One way</button>
         </div>
       </div>
-      <div><label>Leave between</label><input type="date" value={from} min={iso(today)} onChange={(e) => setFrom(e.target.value)} /></div>
-      <div><label>and</label><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></div>
-      {tripType === "return" && (<>
-        <div><label>Min nights</label><input type="number" min={1} max={60} value={nightsMin} onChange={(e) => setNightsMin(e.target.value)} /></div>
-        <div><label>Max nights</label><input type="number" min={1} max={60} value={nightsMax} onChange={(e) => setNightsMax(e.target.value)} /></div>
-      </>)}
-      <div><label>Max price (total)</label><input type="number" min={1} inputMode="numeric" required placeholder="150" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} /></div>
-      <div><label>Currency</label>
-        <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-          {CURRENCIES.map((c) => <option key={c} value={c}>{c.toUpperCase()}</option>)}
-        </select>
+
+      <div className="group">
+        <div className="row"><span className="label">Earliest</span><div className="value"><input type="date" value={from} min={iso(new Date())} onChange={(e) => setFrom(e.target.value)} /></div></div>
+        <div className="row"><span className="label">Latest</span><div className="value"><input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></div></div>
+        {tripType === "return" && (
+          <div className="row">
+            <span className="label">Nights</span>
+            <div className="value">
+              <input type="number" inputMode="numeric" min={1} max={60} value={nightsMin} onChange={(e) => setNightsMin(e.target.value)} style={{ width: 36 }} aria-label="Minimum nights" />
+              <span className="sep">to</span>
+              <input type="number" inputMode="numeric" min={1} max={60} value={nightsMax} onChange={(e) => setNightsMax(e.target.value)} style={{ width: 36 }} aria-label="Maximum nights" />
+            </div>
+          </div>
+        )}
+        <div className="row">
+          <span className="label">Direct only</span>
+          <div className="value"><label className="switch"><input type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} aria-label="Direct flights only" /><span /></label></div>
+        </div>
       </div>
-      <div className="full check"><input id="direct" type="checkbox" checked={direct} onChange={(e) => setDirect(e.target.checked)} /><label htmlFor="direct" style={{ margin: 0, color: "inherit", fontSize: 15 }}>Direct flights only</label></div>
-      <div className="full"><label>Email (optional, Telegram works without it)</label><input type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-      <div className="full">
-        <button className="btn" disabled={busy}>{busy ? "Checking prices…" : "🎯 Start watching"}</button>
-        {error && <p className="err">{error}</p>}
+
+      <p className="section-label">Your price</p>
+      <div className="group">
+        <div className="row">
+          <span className="label">Max total</span>
+          <div className="value">
+            <input type="number" inputMode="numeric" min={1} placeholder="150" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} aria-label="Maximum price" />
+            <select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency">
+              {CURRENCIES.map((c) => <option key={c} value={c}>{c.toUpperCase()}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="row">
+          <span className="label">Email</span>
+          <div className="value"><input type="email" placeholder="Optional" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
+        </div>
+      </div>
+
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button className="btn" disabled={busy}>{busy ? <span className="spinner" aria-label="Checking prices" /> : "Start watching"}</button>
       </div>
     </form>
   );

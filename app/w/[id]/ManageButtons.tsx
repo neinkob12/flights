@@ -8,7 +8,9 @@ export function ManageButtons({ id, token, active }: { id: string; token: string
     await fetch(`/api/watches/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, action }) });
     location.reload();
   }
-  return active
-    ? <button className="btn ghost" disabled={busy} onClick={() => act("stop")}>⏸ Pause this watch</button>
-    : <button className="btn" disabled={busy} onClick={() => act("resume")}>▶️ Resume watching</button>;
+  return (
+    <button className="btn secondary" disabled={busy} onClick={() => act(active ? "stop" : "resume")}>
+      {active ? "Pause watch" : "Resume watch"}
+    </button>
+  );
 }

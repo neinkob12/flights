@@ -1,25 +1,33 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  title: "Fare Sniper",
-  description: "Free flight price watcher. Set your max price, get a one-tap booking link the moment it hits.",
+  title: "Below. Flight price alerts",
+  description: "Set your price. Get a booking link the moment your flight drops below it. Free.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <main>
+        <div className="shell">
           <header className="top">
-            <a className="logo" href="/">Fare<span>Sniper</span> 🎯</a>
-            <nav><a href="/">Watch a flight</a><a href="/demo">Auto-hold demo</a></nav>
+            <a className="wordmark" href="/">Below</a>
+            <nav className="nav"><a href="/">Watch</a><a href="/demo">Auto-hold</a></nav>
           </header>
           {children}
           <footer>
-            Free and open source. Prices come from recent searches and are confirmed on the booking page. Not affiliated with any airline.
+            Free. Prices come from recent searches and are confirmed on the booking page.
+            Bags and seats are extra. Not affiliated with any airline.
           </footer>
-        </main>
+        </div>
       </body>
     </html>
   );

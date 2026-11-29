@@ -8,8 +8,8 @@ export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const LOCK_TIPS = [
-  "Prices move fast. Open the link now and confirm the fare.",
-  "Flying to/from the US and 7+ days out? You can usually cancel free within 24h of booking.",
-  "Many airlines sell a cheap fare hold (lock the price for a few days). Look for it at checkout.",
-  "Add-ons (bags, seats) are not included. Check the total before you pay.",
+  "Fares move quickly, so confirm the price on the booking page.",
+  "Flights to or from the US booked 7 or more days out can usually be cancelled free within 24 hours.",
+  "Many airlines offer a paid fare hold at checkout if you need time.",
+  "Bags and seats are not included in this price.",
 ];

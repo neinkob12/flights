@@ -28,23 +28,23 @@ export async function POST(req: Request) {
       } else {
         await db().from(T.watches).update({ telegram_chat_id: chatId, active: true }).eq("id", w.id);
         await sendTelegram(chatId,
-          `✅ <b>Watching ${w.origin} → ${w.destination}</b>\n` +
-          `${w.depart_from} to ${w.depart_to}, target ${money(Number(w.max_price), w.currency)}.\n\n` +
-          `I check prices every hour and ping you the moment it hits. /list shows your watches, /stop pauses all.`);
+          `<b>Watching ${w.origin} to ${w.destination}</b>\n` +
+          `Leaving ${w.depart_from} to ${w.depart_to}, alert below ${money(Number(w.max_price), w.currency)}.\n\n` +
+          `Prices are checked every hour. You will get a message here the moment it drops.\n\n/list shows your watches. /stop pauses them.`);
       }
     } else if (cmd === "/list") {
       const { data } = await db().from(T.watches).select("*").eq("telegram_chat_id", chatId).eq("active", true);
       const ws = (data ?? []) as Watch[];
       await sendTelegram(chatId, ws.length
-        ? ws.map((w) => `• <b>${w.origin} → ${w.destination}</b> under ${money(Number(w.max_price), w.currency)}` +
+        ? ws.map((w) => `<b>${w.origin} to ${w.destination}</b>, below ${money(Number(w.max_price), w.currency)}` +
             (w.last_price ? ` (now ${money(Number(w.last_price), w.currency)})` : "") +
-            ` · <a href="${appUrl()}/w/${w.id}?t=${w.manage_token}">manage</a>`).join("\n")
+            `, <a href="${appUrl()}/w/${w.id}?t=${w.manage_token}">manage</a>`).join("\n\n")
         : "No active watches. Make one at " + appUrl());
     } else if (cmd === "/stop") {
       await db().from(T.watches).update({ active: false }).eq("telegram_chat_id", chatId);
-      await sendTelegram(chatId, "⏸ All your watches are paused. Resume any of them from its manage link.");
+      await sendTelegram(chatId, "All your watches are paused. Resume any of them from its manage link.");
     } else {
-      await sendTelegram(chatId, `👋 I'm Fare Sniper. Set a route and a max price at ${appUrl()} and tap "Connect Telegram".`);
+      await sendTelegram(chatId, `This is Below. Set a route and your price at ${appUrl()}, then tap "Get alerts on Telegram".`);
     }
   } catch (e) {
     console.error("telegram webhook", e);

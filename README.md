@@ -1,4 +1,4 @@
-# Fare Sniper 🎯
+# Below
 
 Free flight price watcher. Set a route, flexible dates and a max price. When the fare drops below it, you get a one-tap booking link on **Telegram** or **email**. No account needed.
 

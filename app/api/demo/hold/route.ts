@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { snipeAndHold } from "@/lib/duffel";
+import { findAndHold } from "@/lib/duffel";
 
 export const maxDuration = 60;
 
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Need origin, destination, date and max price." }, { status: 400 });
   }
   try {
-    return NextResponse.json(await snipeAndHold({ origin, destination, date, maxPrice }));
+    return NextResponse.json(await findAndHold({ origin, destination, date, maxPrice }));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });
   }

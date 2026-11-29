@@ -16,7 +16,7 @@ export function shouldAlert(w: Watch, fare: Fare): boolean {
 }
 
 function route(w: Watch) {
-  return `${w.origin} → ${w.destination}`;
+  return `${w.origin} to ${w.destination}`;
 }
 
 export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
@@ -28,13 +28,13 @@ export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
 
   if (w.telegram_chat_id) {
     const text =
-      `🎯 <b>Fare hit: ${escapeHtml(route(w))} for ${price}</b>\n` +
-      `${when} · ${escapeHtml(fare.airline)} · ${stops}\n` +
-      `Your target: ${money(Number(w.max_price), w.currency)}\n\n` +
-      LOCK_TIPS.map((t) => `• ${t}`).join("\n") +
+      `<b>${escapeHtml(route(w))} is ${price}</b>\n` +
+      `${when}, ${escapeHtml(fare.airline)}, ${stops}\n` +
+      `Below your ${money(Number(w.max_price), w.currency)} limit.\n\n` +
+      LOCK_TIPS.join("\n\n") +
       `\n\n<a href="${manage}">Manage this watch</a>`;
     try {
-      await sendTelegram(w.telegram_chat_id, text, { text: `Book now for ${price}`, url: fare.bookingUrl });
+      await sendTelegram(w.telegram_chat_id, text, { text: `Book for ${price}`, url: fare.bookingUrl });
       channels.push("telegram");
     } catch (e) {
       console.error("telegram failed", w.id, e);
@@ -43,15 +43,16 @@ export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
 
   if (w.email && w.email_confirmed && emailEnabled()) {
     const html = `
-      <div style="font-family:system-ui,sans-serif;max-width:520px">
-        <h2>🎯 ${escapeHtml(route(w))} for ${price}</h2>
-        <p>${when} · ${escapeHtml(fare.airline)} · ${stops}<br>Your target: ${money(Number(w.max_price), w.currency)}</p>
-        <p><a href="${fare.bookingUrl}" style="background:#ff4d2e;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">Book now for ${price}</a></p>
-        <ul>${LOCK_TIPS.map((t) => `<li>${t}</li>`).join("")}</ul>
-        <p style="color:#888;font-size:13px"><a href="${manage}">Manage or stop this watch</a></p>
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;color:#1d1d1f;font-size:15px;line-height:1.5">
+        <p style="color:#6e6e73;margin:0 0 4px">${escapeHtml(route(w))}</p>
+        <h1 style="font-size:32px;font-weight:600;letter-spacing:-0.03em;margin:0 0 4px">${price}</h1>
+        <p style="color:#6e6e73;margin:0 0 24px">${when}, ${escapeHtml(fare.airline)}, ${stops}</p>
+        <a href="${fare.bookingUrl}" style="display:inline-block;background:#1d1d1f;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:500">Book for ${price}</a>
+        <p style="color:#6e6e73;font-size:13px;margin:28px 0 0">${LOCK_TIPS.join("<br><br>")}</p>
+        <p style="color:#a1a1a6;font-size:12px;margin:28px 0 0"><a href="${manage}" style="color:#a1a1a6">Manage or stop this watch</a></p>
       </div>`;
     try {
-      await sendEmail(w.email, `🎯 ${route(w)} for ${price}`, html);
+      await sendEmail(w.email, `${route(w)} is ${price}`, html);
       channels.push("email");
     } catch (e) {
       console.error("email failed", w.id, e);

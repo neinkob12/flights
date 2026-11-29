@@ -1,17 +1,19 @@
-import { DemoSniper } from "./DemoSniper";
+import { AutoHoldDemo } from "./AutoHoldDemo";
 
 export default function DemoPage() {
   return (
     <>
-      <h1>Auto-hold <em>demo</em></h1>
-      <p className="lede">
-        The next level: when your price hits, the bot doesn&apos;t just ping you, it <b>reserves the seat</b> so you have time to decide.
-        This runs on a real airline booking API in <b>test mode</b> (sandbox airlines, no real ticket, no money).
-      </p>
-      <DemoSniper />
-      <p className="note" style={{ marginTop: 20 }}>
-        Why test mode? Holding real seats for strangers needs a licensed booking account and your passenger details.
-        Not every airline allows free holds either. The watcher on the home page works for real, today.
+      <section className="hero">
+        <h1>Auto-hold.<br /><span className="muted">A preview.</span></h1>
+        <p className="lede">
+          When your price hits, Below can reserve the seat for you, so you get time to decide before paying.
+          This runs on a real airline booking API in test mode. No ticket is issued and no money moves.
+        </p>
+      </section>
+      <AutoHoldDemo />
+      <p className="caption" style={{ marginTop: 32 }}>
+        Holding real seats needs a licensed booking account and your passenger details, and only some airlines offer free holds.
+        Price alerts on the main page work today.
       </p>
     </>
   );

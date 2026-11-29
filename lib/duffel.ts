@@ -41,7 +41,7 @@ export type HoldResult =
       flight: string; departingAt: string; payBy: string | null; priceGuaranteedUntil: string | null; offersScanned: number }
   | { status: "no_match"; cheapest: { price: string; currency: string; holdable: boolean } | null; offersScanned: number };
 
-export async function snipeAndHold(p: { origin: string; destination: string; date: string; maxPrice: number }): Promise<HoldResult> {
+export async function findAndHold(p: { origin: string; destination: string; date: string; maxPrice: number }): Promise<HoldResult> {
   const req = await duffel<OfferRequest>("/air/offer_requests?return_offers=true&supplier_timeout=20000", {
     slices: [{ origin: p.origin, destination: p.destination, departure_date: p.date }],
     passengers: [{ type: "adult" }],

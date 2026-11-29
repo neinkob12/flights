@@ -1,4 +1,4 @@
--- Fare Sniper schema. Everything is prefixed fs_ so it can live safely inside
+-- Below schema. Everything is prefixed fs_ so it can live safely inside
 -- a shared Supabase project. Access goes through the public (anon/publishable)
 -- key PLUS a secret header (x-fs-secret) checked by row level security, so no
 -- service-role key is needed.
@@ -79,7 +79,7 @@ create policy fs_alerts_app on public.fs_alerts for all to anon, authenticated
 -- Hourly price checks (Vercel's free plan only allows daily crons):
 -- create extension if not exists pg_cron;
 -- create extension if not exists pg_net;
--- select cron.schedule('fare-sniper-check', '7 * * * *', $$
+-- select cron.schedule('below-check', '7 * * * *', $$
 --   select net.http_get(
 --     url := 'https://YOUR-APP.vercel.app/api/cron/check',
 --     headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'),
