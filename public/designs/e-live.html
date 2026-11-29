@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Below, variant E: Live price</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --card: #f5f5f7;
+  --field: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #aeaeb2;
+  --line: rgba(0,0,0,.08);
+  --line-2: rgba(0,0,0,.14);
+  --ok: #248a3d;
+  --ok-soft: rgba(36,138,61,.12);
+  --focus: rgba(0,113,227,.3);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --card: #141415; --field: #1c1c1e; --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #545458;
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16); --ok: #30d158; --ok-soft: rgba(48,209,88,.14); --focus: rgba(10,132,255,.45);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000; --card: #141415; --field: #1c1c1e; --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #545458;
+  --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.16); --ok: #30d158; --ok-soft: rgba(48,209,88,.14); --focus: rgba(10,132,255,.45);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; font-size: 15px; line-height: 1.47; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+.tnum { font-variant-numeric: tabular-nums; }
+.shell { max-width: 1080px; margin: 0 auto; padding: 0 20px 56px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.wordmark { font-weight: 600; font-size: 16px; letter-spacing: -0.025em; text-decoration: none; }
+.top-right { display: flex; align-items: center; gap: 18px; }
+.nav { display: flex; gap: 18px; font-size: 13px; }
+.nav a { text-decoration: none; color: var(--ink-2); transition: color 150ms ease; }
+.nav a[aria-current] { color: var(--ink); }
+.theme { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 160ms var(--ease); }
+.theme:active { transform: scale(0.94); }
+.theme svg { width: 14px; height: 14px; }
+
+/* Live hero */
+.live { margin-top: 12px; background: var(--card); border-radius: 22px; padding: 20px 20px 16px; position: relative; overflow: hidden; }
+.live-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2); gap: 12px; }
+.live-head b { color: var(--ink); font-weight: 500; }
+.tick { display: inline-flex; align-items: center; gap: 6px; }
+.tick i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+.price { display: flex; align-items: flex-start; margin-top: 14px; font-weight: 600; letter-spacing: -0.055em; line-height: .9; font-variant-numeric: tabular-nums; }
+.price .cur { font-size: 40px; margin-top: 10px; margin-right: 4px; letter-spacing: -0.02em; color: var(--ink-2); font-weight: 500; }
+.price .val { font-size: clamp(96px, 30vw, 168px); }
+.verdict { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.verdict .ok { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); background: var(--ok-soft); border-radius: 99px; padding: 3px 10px; font-weight: 500; font-size: 13px; opacity: 0; transform: translateY(4px); transition: opacity 300ms var(--ease), transform 300ms var(--ease); }
+.verdict .ok.in { opacity: 1; transform: none; }
+.chart { position: relative; height: 132px; margin-top: 18px; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.chart .area { fill: var(--ink); opacity: .05; }
+.chart .limit { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.chart .lim-l { position: absolute; left: 0; font-size: 11px; color: var(--ink-2); background: var(--card); padding: 0 6px 0 0; transform: translateY(-140%); }
+.chart .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--card); opacity: 0; transition: opacity 200ms ease; }
+.chart .dot.in { opacity: 1; }
+.chart .dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid var(--ok); opacity: 0; animation: ring 2.2s var(--ease) 1.6s infinite; }
+@keyframes ring { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+.axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-3); margin-top: 8px; }
+
+.intro { padding: 36px 0 8px; }
+h1 { font-size: clamp(34px, 9vw, 52px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; margin: 0; }
+h1 span { color: var(--ink-3); }
+.lede { font-size: 17px; color: var(--ink-2); margin: 14px 0 0; max-width: 460px; letter-spacing: -0.016em; }
+
+/* Form */
+.form { margin-top: 28px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fld { background: var(--card); border-radius: 12px; padding: 10px 14px 10px; display: block; min-width: 0; border: 1px solid transparent; transition: border-color 160ms ease, background-color 160ms ease; }
+.fld:focus-within { border-color: var(--line-2); background: var(--field); }
+.fld .l { display: block; font-size: 12px; color: var(--ink-2); }
+.fld input { width: 100%; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; padding: 2px 0 0; outline: none; }
+.fld input[type="date"] { font-size: 15px; }
+.fld .sub { display: block; font-size: 12px; color: var(--ink-3); }
+.full { grid-column: 1 / -1; }
+.nights[hidden] { display: none; }
+.pair { display: flex; align-items: baseline; gap: 6px; }
+.pair input { width: 2.2ch; text-align: left; }
+.pair span { color: var(--ink-3); }
+
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 12px; padding: 3px; }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); background: var(--bg); border-radius: 9px; box-shadow: 0 1px 3px rgba(0,0,0,.1); transition: transform 240ms var(--ease); }
+:root[data-theme="dark"] .seg .thumb { background: #2c2c2e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg .thumb { background: #2c2c2e; } }
+.seg[data-value="one_way"] .thumb { transform: translateX(100%); }
+.seg button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); padding: 9px 0; cursor: pointer; }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.switch { position: relative; width: 44px; height: 26px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; padding: 0; }
+.switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--line-2); transition: background-color 200ms var(--ease); }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform 240ms var(--ease); }
+.switch input:checked + span { background: var(--ok); }
+.switch input:checked + span::after { transform: translateX(18px); }
+
+.maxp { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.maxp .amt { display: flex; align-items: baseline; font-size: 34px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.maxp .amt span { color: var(--ink-2); font-weight: 500; margin-right: 2px; }
+.maxp .amt input { font-size: inherit; font-weight: inherit; letter-spacing: inherit; width: 2.2ch; padding: 0; }
+.maxp select { appearance: none; -webkit-appearance: none; border: 0; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+:root[data-theme="dark"] .maxp select { background: #2c2c2e; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maxp select { background: #2c2c2e; } }
+.maxp .hint { font-size: 12px; color: var(--ink-3); display: block; }
+
+.btn { margin-top: 14px; display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: var(--bg); font: inherit; font-size: 16px; font-weight: 500; cursor: pointer; transition: transform 160ms var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible, .chip:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.fine { text-align: center; font-size: 12px; color: var(--ink-3); margin: 10px 0 0; }
+
+/* After */
+.label { font-size: 13px; color: var(--ink-2); margin: 56px 0 12px; }
+.after { background: var(--card); border-radius: 22px; padding: 20px; }
+.a-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.a-head h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.a-head p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); background: var(--bg); border-radius: 99px; padding: 4px 10px; flex: none; }
+.badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.compare { margin-top: 18px; }
+.bar-row { display: grid; grid-template-columns: 84px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.bar-row b { font-weight: 500; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden; }
+.track i { position: absolute; inset: 0; border-radius: 4px; background: var(--ink-3); transform-origin: left; }
+.track.now i { background: var(--ok); }
+.saving { margin: 12px 0 0; font-size: 13px; color: var(--ok); font-weight: 500; }
+.tell { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.tell-h { display: flex; justify-content: space-between; align-items: baseline; }
+.tell-h h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.tell-h span { font-size: 12px; color: var(--ink-2); }
+.opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.opt { display: flex; align-items: center; gap: 12px; background: var(--bg); border-radius: 14px; padding: 10px 10px 10px 14px; min-height: 56px; }
+:root[data-theme="dark"] .opt { background: var(--field); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opt { background: var(--field); } }
+.opt .n { flex: 1; min-width: 0; }
+.opt .n b { display: block; font-weight: 500; }
+.opt .n small { color: var(--ink-2); font-size: 12px; }
+.opt input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; color: var(--ink); font: inherit; outline: none; padding: 8px 0; }
+.opt .lbl { font-weight: 500; flex: none; }
+.chip { flex: none; height: 32px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--ink); color: var(--bg); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: transform 160ms var(--ease); }
+.chip:active { transform: scale(0.96); }
+.chip.done { background: var(--ok-soft); color: var(--ok); cursor: default; }
+.need { font-size: 12px; color: var(--ink-2); margin: 10px 2px 0; }
+.need.ok { color: var(--ok); }
+
+.trip { background: var(--card); border-radius: 22px; padding: 6px 20px; }
+.trip a { display: flex; align-items: center; gap: 12px; min-height: 52px; text-decoration: none; border-top: 1px solid var(--line); }
+.trip a:first-child { border-top: 0; }
+.trip .t { flex: 1; font-weight: 500; }
+.trip .d { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.trip .chev { width: 7px; height: 7px; border: solid var(--ink-3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); flex: none; transition: transform 200ms var(--ease); }
+@media (hover: hover) { .trip a:hover .chev { transform: translateX(2px) rotate(45deg); } }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps li { background: var(--card); border-radius: 18px; padding: 16px 18px; display: grid; grid-template-columns: 30px 1fr; }
+.steps .x { font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.steps b { display: block; font-weight: 500; }
+.steps span { font-size: 14px; color: var(--ink-2); }
+
+footer { margin-top: 56px; font-size: 12px; color: var(--ink-3); line-height: 1.55; }
+footer p { margin: 0 0 10px; max-width: 560px; }
+footer nav { display: flex; gap: 16px; }
+footer nav a { color: var(--ink-2); }
+
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .4; cursor: pointer; }
+
+@media (min-width: 900px) {
+  .shell { padding: 0 40px 64px; }
+  .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding-top: 48px; }
+  .hero .live { order: 2; margin: 0; }
+  .intro { padding: 0; }
+  .lower > div { min-width: 0; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; align-items: start; margin-top: 24px; }
+  .lower .label:first-child { margin-top: 56px; }
+  .grid4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .steps li { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="wordmark" href="#">Below</a>
+    <div class="top-right">
+      <nav class="nav"><a href="#" aria-current="page">Watch</a><a href="#">Auto-hold</a></nav>
+      <button class="theme" type="button" aria-label="Toggle dark mode"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="live" aria-label="Example: Berlin to Lisbon dropped to 73 euros, below an 80 euro limit">
+      <div class="live-head"><span><b>BER to LIS</b>, return in Feb</span><span class="tick"><i></i>Hourly</span></div>
+      <div class="price"><span class="cur">€</span><span class="val" id="val">116</span></div>
+      <div class="verdict"><span>Usually €116</span><span class="ok" id="ok">Below your €80, 37% less</span></div>
+      <div class="chart" id="chart">
+        <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><line class="limit" id="limit" x1="0" x2="300"/></svg>
+        <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" id="plot"><path class="area" id="area"/><path class="ln" id="ln"/></svg>
+        <span class="lim-l" id="liml">Your limit €80</span>
+        <span class="dot" id="dot"></span>
+      </div>
+      <div class="axis"><span>30 days ago</span><span>Now</span></div>
+    </div>
+
+    <div class="intro">
+      <h1>Set your price.<br><span>We watch the fare.</span></h1>
+      <p class="lede">Choose a route and the most you want to pay. We check every hour, and when it drops below, you get a booking link on Telegram, as a notification or by email. Free, no account.</p>
+    </div>
+  </section>
+
+  <div class="lower">
+    <div>
+      <p class="label">Your watch</p>
+      <form id="watch" novalidate>
+        <div class="grid">
+          <label class="fld"><span class="l">From</span><input value="Berlin"><span class="sub">BER, Brandenburg</span></label>
+          <label class="fld"><span class="l">To</span><input value="Lisbon"><span class="sub">LIS, Humberto Delgado</span></label>
+          <div class="full seg" data-value="return" role="radiogroup" aria-label="Trip type"><span class="thumb"></span><button type="button" role="radio" aria-checked="true" data-v="return">Return</button><button type="button" role="radio" aria-checked="false" data-v="one_way">One way</button></div>
+          <label class="fld"><span class="l">Earliest</span><input type="date" value="2027-01-08"></label>
+          <label class="fld"><span class="l">Latest</span><input type="date" value="2027-03-10"></label>
+          <div class="fld nights"><span class="l">Nights</span><span class="pair"><input type="number" value="3" aria-label="Minimum nights"><span>to</span><input type="number" value="10" aria-label="Maximum nights"></span></div>
+          <label class="fld toggle"><span><span class="l">Stops</span><span style="font-weight:500;font-size:17px;letter-spacing:-0.02em">Direct only</span></span><span class="switch"><input type="checkbox" checked><span></span></span></label>
+          <div class="fld full maxp">
+            <label><span class="l">Max total</span><span class="amt"><span>€</span><input type="number" value="80" aria-label="Maximum price"></span><span class="hint">Whole trip, before bags</span></label>
+            <select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option></select>
+          </div>
+        </div>
+        <button class="btn" type="submit">Start watching</button>
+        <p class="fine">Free. No account. Stop any time.</p>
+      </form>
+    </div>
+
+    <div>
+      <p class="label" id="after">After you start</p>
+      <div class="after">
+        <div class="a-head"><div><h2>BER to LIS</h2><p>Alert below €80</p></div><span class="badge"><i></i>Watching</span></div>
+        <div class="compare">
+          <div class="bar-row"><span>Lowest now</span><span class="track now"><i style="transform:scaleX(.63)"></i></span><b>€73</b></div>
+          <div class="bar-row"><span>Usually</span><span class="track"><i style="transform:scaleX(1)"></i></span><b>€116</b></div>
+        </div>
+        <p class="saving">37% less than usual</p>
+        <div class="tell">
+          <div class="tell-h"><h3>How should we tell you?</h3><span>Pick one or more</span></div>
+          <div class="opts">
+            <div class="opt"><div class="n"><b>Telegram</b><small>Booking link in a message</small></div><button class="chip" type="button" data-done="Opened">Connect</button></div>
+            <div class="opt"><div class="n"><b>Notifications</b><small>On this device</small></div><button class="chip" type="button" data-done="On">Turn on</button></div>
+            <form class="opt" id="email"><span class="lbl">Email</span><input id="em" type="email" placeholder="you@example.com" aria-label="Email"><button class="chip" data-done="Check inbox">Save</button></form>
+          </div>
+          <p class="need" id="need">At least one is needed, so the alert can reach you.</p>
+        </div>
+      </div>
+
+      <p class="label">For your trip to Lisbon</p>
+      <nav class="trip">
+        <a href="#"><span class="t">Mobile data</span><span class="d">eSIM for Portugal</span><span class="chev"></span></a>
+        <a href="#"><span class="t">Airport transfer</span><span class="d">LIS to the centre</span><span class="chev"></span></a>
+        <a href="#"><span class="t">Things to do</span><span class="d">Tours and tickets</span><span class="chev"></span></a>
+        <a href="#"><span class="t">Car rental</span><span class="d">Pick up at LIS</span><span class="chev"></span></a>
+        <a href="#"><span class="t">Hotels</span><span class="d">For your dates</span><span class="chev"></span></a>
+        <a href="#"><span class="t">Compare on Kiwi.com</span><span class="d"></span><span class="chev"></span></a>
+      </nav>
+    </div>
+  </div>
+
+  <p class="label">How it works</p>
+  <ol class="steps">
+    <li><span class="x">1</span><div><b>Tell us the trip</b><span>Route, a date window and your maximum price.</span></div></li>
+    <li><span class="x">2</span><div><b>We check every hour</b><span>Hundreds of airlines and agencies, worldwide.</span></div></li>
+    <li><span class="x">3</span><div><b>You book in one tap</b><span>The alert opens checkout with that exact flight.</span></div></li>
+  </ol>
+
+  <footer>
+    <p>Free. Prices come from recent searches and are confirmed on the booking page. Bags and seats are extra. Some links are affiliate links, which keep Below free. Not affiliated with any airline.</p>
+    <nav><a href="#">Impressum</a><a href="#">Datenschutz</a></nav>
+  </footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  document.querySelector('.theme').addEventListener('click', function () {
+    var cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  });
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Sparkline
+  var data = [118,121,116,119,124,117,112,115,118,113,109,114,111,106,110,104,101,105,98,96,99,93,90,94,88,85,87,82,78,73];
+  var lo = 60, hi = 130, limit = 80, W = 300, H = 100;
+  var x = function (i) { return i / (data.length - 1) * W; };
+  var y = function (v) { return H - (v - lo) / (hi - lo) * H; };
+  var d = data.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+  var ln = document.getElementById('ln'), area = document.getElementById('area');
+  ln.setAttribute('d', d);
+  area.setAttribute('d', d + ' L' + W + ' ' + H + ' L0 ' + H + ' Z');
+  var lim = document.getElementById('limit'); lim.setAttribute('y1', y(limit)); lim.setAttribute('y2', y(limit));
+  document.getElementById('liml').style.top = (y(limit) / H * 100) + '%';
+  var dot = document.getElementById('dot');
+  dot.style.left = '100%'; dot.style.top = (y(data[data.length - 1]) / H * 100) + '%';
+
+  var val = document.getElementById('val'), ok = document.getElementById('ok');
+  function finish() { val.textContent = data[data.length - 1]; ok.classList.add('in'); dot.classList.add('in'); }
+  if (reduce) { finish(); }
+  else {
+    var plot = document.getElementById('plot');
+    plot.style.clipPath = 'inset(-4px 100% -4px -4px)';
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      plot.style.transition = 'clip-path 1400ms cubic-bezier(0.23, 1, 0.32, 1)';
+      plot.style.clipPath = 'inset(-4px -4px -4px -4px)';
+    }); });
+    var t0 = null, dur = 1400;
+    (function step(t) {
+      if (!t0) t0 = t;
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      var i = Math.min(data.length - 1, Math.round(e * (data.length - 1)));
+      val.textContent = data[i];
+      if (p < 1) requestAnimationFrame(step); else finish();
+    })(performance.now());
+  }
+
+  var seg = document.querySelector('.seg');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    seg.dataset.value = b.dataset.v;
+    seg.querySelectorAll('button').forEach(function (z) { z.setAttribute('aria-checked', z === b); });
+    document.querySelector('.nights').hidden = b.dataset.v === 'one_way';
+  });
+  document.getElementById('watch').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('after').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+  var need = document.getElementById('need');
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      if (c.closest('form')) { e.preventDefault(); var em = document.getElementById('em'); if (!em.value) { em.focus(); return; } }
+      c.textContent = c.dataset.done; c.classList.add('done');
+      need.textContent = 'Set. The link will reach you there.'; need.classList.add('ok');
+    });
+  });
+})();
+</script>
+</body>
+</html>

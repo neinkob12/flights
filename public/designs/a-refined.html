@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Below, variant A: Refined</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fill: #f5f5f7;
+  --fill-2: #e8e8ed;
+  --raised: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --ink-3: #a1a1a6;
+  --line: rgba(0,0,0,.08);
+  --primary: #1d1d1f;
+  --primary-ink: #ffffff;
+  --focus: rgba(0,113,227,.35);
+  --ok: #248a3d;
+  --thumb: #ffffff;
+  --card-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.04), 0 12px 32px -12px rgba(0,0,0,.12);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000; --fill: #1c1c1e; --fill-2: #2c2c2e; --raised: #1c1c1e;
+    --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(255,255,255,.1);
+    --primary: #f5f5f7; --primary-ink: #000000; --focus: rgba(10,132,255,.45); --ok: #30d158;
+    --thumb: #3a3a3c;
+    --card-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px -12px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000; --fill: #1c1c1e; --fill-2: #2c2c2e; --raised: #1c1c1e;
+  --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(255,255,255,.1);
+  --primary: #f5f5f7; --primary-ink: #000000; --focus: rgba(10,132,255,.45); --ok: #30d158;
+  --thumb: #3a3a3c;
+  --card-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px -12px rgba(0,0,0,.8);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-size: 15px; line-height: 1.47; letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+.num { font-variant-numeric: tabular-nums; }
+
+.shell { max-width: 560px; margin: 0 auto; padding: 0 20px 64px; }
+
+/* Header */
+.top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.wordmark { font-size: 16px; font-weight: 600; letter-spacing: -0.025em; text-decoration: none; }
+.top-right { display: flex; align-items: center; gap: 18px; }
+.nav { display: flex; gap: 18px; }
+.nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; transition: color 150ms ease; }
+.nav a[aria-current] { color: var(--ink); }
+@media (hover: hover) { .nav a:hover { color: var(--ink); } }
+.theme {
+  width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--fill); color: var(--ink-2);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+  transition: transform 160ms var(--ease), color 150ms ease;
+}
+.theme:active { transform: scale(0.94); }
+.theme svg { width: 14px; height: 14px; }
+
+/* Hero */
+.hero { padding: 40px 0 40px; }
+.eyebrow { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+h1 { font-size: clamp(36px, 9.6vw, 52px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; margin: 0; }
+h1 .muted { color: var(--ink-3); }
+.lede { font-size: 17px; color: var(--ink-2); margin: 16px 0 0; max-width: 440px; letter-spacing: -0.016em; line-height: 1.45; }
+.lede b { color: var(--ink); font-weight: 500; }
+
+/* Example card */
+.example {
+  margin-top: 28px; background: var(--raised); border-radius: 18px; box-shadow: var(--card-shadow);
+  padding: 18px 18px 16px;
+}
+.ex-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-2); }
+.ex-route { font-weight: 500; color: var(--ink); letter-spacing: 0; }
+.ex-price { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
+.ex-price strong { font-size: 40px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.ex-price s { color: var(--ink-3); font-size: 15px; text-decoration-thickness: 1px; }
+.ex-bar { position: relative; height: 4px; background: var(--fill-2); border-radius: 2px; margin: 16px 0 8px; }
+.ex-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 63%; background: var(--ink); border-radius: 2px; transform-origin: left; animation: grow 900ms var(--ease) 200ms both; }
+.ex-bar b { position: absolute; left: 69%; top: -5px; width: 1px; height: 14px; background: var(--ink-2); }
+@keyframes grow { from { transform: scaleX(0.2); } }
+.ex-legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); }
+.ex-legend .ok { color: var(--ok); }
+
+/* Section labels */
+.section-label { font-size: 13px; color: var(--ink-2); margin: 28px 0 8px 16px; }
+.section-label:first-child { margin-top: 0; }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.028em; margin: 0; line-height: 1.2; }
+
+/* Grouped list */
+.group { background: var(--fill); border-radius: 14px; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
+.row > .label { flex: 0 0 96px; }
+.row > .value { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.row input, .row select {
+  width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ink);
+  font: inherit; text-align: right; padding: 12px 0; outline: none;
+}
+.row input::placeholder { color: var(--ink-3); }
+.row input[type="date"] { width: auto; }
+.row select { appearance: none; -webkit-appearance: none; width: auto; flex: none; min-width: 3.2em; text-align: right; cursor: pointer; color: var(--ink-2); padding-left: 4px; }
+.row .code { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .02em; flex: none; }
+.row .sep { color: var(--ink-3); }
+.row input.n { width: 28px; text-align: center; }
+
+.segmented { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--fill); border-radius: 9px; padding: 2px; margin: 12px 0; }
+.segmented .thumb {
+  position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); background: var(--thumb); border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.04);
+  transition: transform 240ms var(--ease);
+}
+.segmented[data-value="one_way"] .thumb { transform: translateX(100%); }
+.segmented button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); padding: 7px 0; cursor: pointer; }
+.segmented button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); border-radius: 7px; }
+
+.switch { position: relative; width: 51px; height: 31px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; padding: 0; }
+.switch span { position: absolute; inset: 0; border-radius: 99px; background: var(--fill-2); transition: background-color 200ms var(--ease); }
+.switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform 240ms var(--ease); }
+.switch input:checked + span { background: var(--ink); }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { box-shadow: 0 0 0 3px var(--focus); }
+:root[data-theme="dark"] .switch input:checked + span::after { background: #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .switch input:checked + span::after { background: #000; } }
+
+.nights[hidden] { display: none; }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 50px; border: 0; border-radius: 12px;
+  background: var(--primary); color: var(--primary-ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  transition: transform 160ms var(--ease), opacity 160ms ease; -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.fineprint { font-size: 12px; color: var(--ink-3); text-align: center; margin: 10px 0 0; }
+
+.chip {
+  flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border: 0; border-radius: 99px;
+  background: var(--primary); color: var(--primary-ink); font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer;
+  transition: transform 160ms var(--ease), background-color 200ms ease, color 200ms ease;
+}
+.chip:active { transform: scale(0.96); }
+.chip.done { background: transparent; color: var(--ok); padding: 0 2px; cursor: default; }
+
+/* After you start */
+.after { margin-top: 56px; }
+.kicker { font-size: 12px; font-weight: 500; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 14px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); background: var(--fill); border-radius: 99px; padding: 4px 10px; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pulse 2.4s var(--ease) infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.after h2 { margin-top: 14px; }
+.caption { font-size: 13px; color: var(--ink-2); }
+.saving { color: var(--ok); }
+.required { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 16px 8px; }
+.required .section-label { margin: 0; }
+.req { font-size: 12px; color: var(--ink-3); }
+.note { font-size: 13px; color: var(--ink-2); margin: 10px 16px 0; transition: color 200ms ease; }
+.note.ok { color: var(--ok); }
+.email-input { text-align: right; }
+
+.link-row { color: inherit; text-decoration: none; cursor: pointer; transition: background-color 150ms ease; }
+.link-row:first-child { border-radius: 14px 14px 0 0; }
+.link-row:last-child { border-radius: 0 0 14px 14px; }
+.link-row:active { background: var(--fill-2); }
+@media (hover: hover) { .link-row:hover { background: var(--fill-2); } }
+.link-row .label { flex: 1 1 auto !important; white-space: nowrap; }
+.link-row .value { flex: 0 1 auto !important; color: var(--ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; text-align: right; }
+.chevron { width: 7px; height: 7px; flex: none; border: solid var(--ink-3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 2px; }
+
+/* Steps */
+.how { margin-top: 64px; }
+.steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 20px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; counter-increment: s; }
+.steps li::before { content: counter(s); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 1px; }
+.steps b { font-weight: 500; display: block; }
+.steps span { color: var(--ink-2); font-size: 14px; }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); line-height: 1.55; }
+footer p { margin: 0 0 10px; max-width: 460px; }
+footer nav { display: flex; gap: 16px; }
+footer nav a { color: var(--ink-2); text-decoration: none; }
+
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .45; cursor: pointer; }
+
+.enter { animation: enter 420ms var(--ease) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+/* Desktop: intro left, product right */
+@media (min-width: 960px) {
+  .shell { max-width: 1040px; }
+  .layout { display: grid; grid-template-columns: 1fr 480px; grid-template-areas: "intro product" "how product"; column-gap: 80px; align-items: start; grid-template-rows: auto 1fr; }
+  .intro { grid-area: intro; }
+  .product { grid-area: product; }
+  .how { grid-area: how; align-self: start; }
+  .hero { padding-top: 72px; }
+  .after { margin-top: 64px; }
+  .product { padding-top: 72px; }
+  .how { margin-top: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="wordmark" href="#">Below</a>
+    <div class="top-right">
+      <nav class="nav"><a href="#" aria-current="page">Watch</a><a href="#">Auto-hold</a></nav>
+      <button class="theme" type="button" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="intro">
+      <section class="hero">
+        <p class="eyebrow"><span class="dot"></span>Free, no account</p>
+        <h1>Set your price.<br><span class="muted">We watch the fare.</span></h1>
+        <p class="lede">Pick a route and the most you want to pay. We check every hour, and when it drops below, you get a booking link on <b>Telegram</b>, as a <b>notification</b> or by <b>email</b>.</p>
+
+        <div class="example enter" aria-label="Example alert">
+          <div class="ex-head"><span class="ex-route">BER to LIS</span><span>Return, Feb</span></div>
+          <div class="ex-price"><strong class="num">€73</strong><s class="num">€116</s></div>
+          <div class="ex-bar" aria-hidden="true"><i></i><b></b></div>
+          <div class="ex-legend"><span>Your limit €80</span><span class="ok">37% less than usual</span></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="product">
+      <form id="watch" novalidate>
+        <p class="section-label">Route</p>
+        <div class="group">
+          <div class="row"><label class="label" for="from">From</label><div class="value"><input id="from" value="Berlin" placeholder="City or airport" autocomplete="off"><span class="code">BER</span></div></div>
+          <div class="row"><label class="label" for="to">To</label><div class="value"><input id="to" value="Lisbon" placeholder="City or airport" autocomplete="off"><span class="code">LIS</span></div></div>
+        </div>
+
+        <div class="segmented" data-value="return" role="radiogroup" aria-label="Trip type">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-v="return">Return</button>
+          <button type="button" role="radio" aria-checked="false" data-v="one_way">One way</button>
+        </div>
+
+        <div class="group">
+          <div class="row"><label class="label" for="d1">Earliest</label><div class="value"><input id="d1" type="date" value="2027-01-08"></div></div>
+          <div class="row"><label class="label" for="d2">Latest</label><div class="value"><input id="d2" type="date" value="2027-03-10"></div></div>
+          <div class="row nights"><span class="label">Nights</span><div class="value"><input class="n num" type="number" inputmode="numeric" value="3" aria-label="Minimum nights"><span class="sep">to</span><input class="n num" type="number" inputmode="numeric" value="10" aria-label="Maximum nights"></div></div>
+          <div class="row"><label class="label" for="direct">Direct only</label><div class="value"><label class="switch"><input id="direct" type="checkbox" checked><span></span></label></div></div>
+        </div>
+
+        <p class="section-label">Your price</p>
+        <div class="group">
+          <div class="row"><label class="label" for="max">Max total</label><div class="value"><input id="max" class="num" type="number" inputmode="numeric" value="80" placeholder="150"><select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div></div>
+        </div>
+
+        <div style="margin-top:24px"><button class="btn" type="submit">Start watching</button></div>
+        <p class="fineprint">Free. No account. Stop any time.</p>
+      </form>
+
+      <section class="after" id="after" aria-labelledby="after-h">
+        <p class="kicker">After you start</p>
+        <span class="badge"><span class="dot"></span>Watching</span>
+        <h2 id="after-h">BER to LIS</h2>
+        <p class="caption" style="margin:4px 0 0">Alert below €80</p>
+
+        <div class="group" style="margin-top:20px">
+          <div class="row"><span class="label">Lowest now</span><span class="value num">€73</span></div>
+          <div class="row"><span class="label">Usually</span><span class="value num" style="color:var(--ink-2)">€116,&nbsp;<span class="saving">37% less</span></span></div>
+        </div>
+
+        <div class="required"><p class="section-label">How should we tell you?</p><span class="req">Required</span></div>
+        <div class="group">
+          <div class="row"><span class="label">Telegram</span><div class="value"><button class="chip" type="button" data-done="Opened">Connect</button></div></div>
+          <div class="row"><span class="label">Notifications</span><div class="value"><span class="caption" style="white-space:nowrap">This device</span><button class="chip" type="button" data-done="On">Turn on</button></div></div>
+          <form class="row" id="email"><label class="label" for="em">Email</label><div class="value"><input id="em" class="email-input" type="email" placeholder="you@example.com"><button class="chip" data-done="Check inbox">Save</button></div></form>
+        </div>
+        <p class="note" id="note">Choose at least one, so the link has somewhere to go.</p>
+
+        <p class="section-label" style="margin-top:36px">For your trip to Lisbon</p>
+        <div class="group">
+          <a class="row link-row" href="#"><span class="label">Mobile data</span><span class="value">eSIM for Portugal</span><span class="chevron"></span></a>
+          <a class="row link-row" href="#"><span class="label">Airport transfer</span><span class="value">LIS to the centre</span><span class="chevron"></span></a>
+          <a class="row link-row" href="#"><span class="label">Things to do</span><span class="value">Tours and tickets</span><span class="chevron"></span></a>
+          <a class="row link-row" href="#"><span class="label">Car rental</span><span class="value">Pick up at LIS</span><span class="chevron"></span></a>
+          <a class="row link-row" href="#"><span class="label">Hotels</span><span class="value">For your dates</span><span class="chevron"></span></a>
+          <a class="row link-row" href="#"><span class="label">Compare on Kiwi.com</span><span class="value"></span><span class="chevron"></span></a>
+        </div>
+      </section>
+    </div>
+    <section class="how" aria-labelledby="how">
+        <p class="kicker" id="how">How it works</p>
+        <ol class="steps">
+          <li><div><b>Tell us the trip</b><span>Route, a date window and your maximum price.</span></div></li>
+          <li><div><b>We check every hour</b><span>Hundreds of airlines and agencies, worldwide.</span></div></li>
+          <li><div><b>You book in one tap</b><span>The alert opens checkout with that exact flight.</span></div></li>
+        </ol>
+    </section>
+  </div>
+
+  <footer>
+    <p>Free. Prices come from recent searches and are confirmed on the booking page. Bags and seats are extra. Some links are affiliate links, which keep Below free. Not affiliated with any airline.</p>
+    <nav><a href="#">Impressum</a><a href="#">Datenschutz</a></nav>
+  </footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  document.querySelector('.theme').addEventListener('click', function () {
+    var cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  });
+  var seg = document.querySelector('.segmented');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    seg.dataset.value = b.dataset.v;
+    seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+    document.querySelector('.nights').hidden = b.dataset.v === 'one_way';
+  });
+  document.getElementById('watch').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('after').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  var note = document.getElementById('note');
+  function done(chip) {
+    chip.textContent = chip.dataset.done; chip.classList.add('done');
+    note.textContent = 'You will get the link there. Add another if you like.'; note.classList.add('ok');
+  }
+  document.querySelectorAll('.after .chip').forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      if (c.closest('form')) { e.preventDefault(); if (!document.getElementById('em').value) { document.getElementById('em').focus(); return; } }
+      done(c);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "below",
+  "main": "custom-worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  "triggers": { "crons": ["7 * * * *"] },
+  "observability": { "enabled": true },
+  // Public settings. Secrets (FS_DB_SECRET, CRON_SECRET, TELEGRAM_*, TRAVELPAYOUTS_TOKEN,
+  // VAPID_PRIVATE_KEY, RESEND_API_KEY) live in the Cloudflare dashboard, not here.
+  "vars": {
+    "APP_URL": "https://traveltuesday2026.com",
+    "SUPABASE_URL": "https://joxytnefzrysgrdgljro.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_r9NjJbgBPdAIXkF__qNq5A_qLjGq4ce",
+    "VAPID_PUBLIC_KEY": "BMlqxoBr4V5xWP3HdWidx0prIxZZWvIdambCsJqFb1AwY8TXk8bkbWJX_OwnQjdqrqxU0uAs-EDg5ue_nums8HU",
+    "TRAVELPAYOUTS_MARKER": "813694",
+    "TRAVELPAYOUTS_TRS": "608440",
+    "EMAIL_FROM": "Below <alerts@traveltuesday2026.com>"
+  }
+}

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Below, variant B: Editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fafaf8;
+  --ink: #111111;
+  --ink-2: #5f5f5c;
+  --ink-3: #9a9a96;
+  --rule: #dcdcd7;
+  --rule-strong: #111111;
+  --field: #f0f0ec;
+  --ok: #1f7a37;
+  --focus: rgba(0,0,0,.18);
+  --serif: "Instrument Serif", "New York", "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0d0c; --ink: #eeeeea; --ink-2: #a3a39e; --ink-3: #6b6b67;
+    --rule: #2a2a28; --rule-strong: #eeeeea; --field: #1a1a19; --ok: #4cc26c; --focus: rgba(255,255,255,.2);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0c; --ink: #eeeeea; --ink-2: #a3a39e; --ink-3: #6b6b67;
+  --rule: #2a2a28; --rule-strong: #eeeeea; --field: #1a1a19; --ok: #4cc26c; --focus: rgba(255,255,255,.2);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans);
+  font-size: 16px; line-height: 1.5; letter-spacing: -0.008em; -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+a { color: inherit; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* Masthead */
+.mast { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--rule-strong); }
+.wordmark { font-family: var(--serif); font-size: 28px; line-height: 1; text-decoration: none; letter-spacing: -0.01em; }
+.mast-right { display: flex; align-items: center; gap: 20px; }
+.nav { display: flex; gap: 20px; font-size: 13px; }
+.nav a { text-decoration: none; color: var(--ink-2); transition: color 150ms ease; }
+.nav a[aria-current] { color: var(--ink); }
+@media (hover: hover) { .nav a:hover { color: var(--ink); } }
+.theme { border: 1px solid var(--rule); background: none; color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 160ms var(--ease); }
+.theme:active { transform: scale(0.94); }
+.theme svg { width: 13px; height: 13px; }
+.dateline { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); padding: 10px 0; border-bottom: 1px solid var(--rule); }
+
+/* Hero */
+.hero { padding: 44px 0 56px; border-bottom: 1px solid var(--rule); }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 13.6vw, 156px); line-height: .9; letter-spacing: -0.035em; margin: 0; }
+h1 em { font-style: italic; color: var(--ink-2); }
+.hero-foot { display: grid; gap: 32px; margin-top: 36px; }
+.lede { font-size: 19px; line-height: 1.45; margin: 0; max-width: 36ch; letter-spacing: -0.015em; }
+.lede span { color: var(--ink-2); }
+.figure { border-top: 1px solid var(--rule-strong); padding-top: 12px; }
+.figure .cap { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); display: flex; justify-content: space-between; }
+.figure .big { font-family: var(--serif); font-size: 96px; line-height: 1; letter-spacing: -0.03em; margin: 8px 0 4px; }
+.figure .big small { font-size: .4em; color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; margin-left: 10px; letter-spacing: 0; }
+.figure p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* Sections */
+.sec { display: grid; gap: 20px; padding: 40px 0 48px; border-bottom: 1px solid var(--rule); }
+.sec-head { display: flex; gap: 12px; align-items: baseline; }
+.sec-no { font-size: 12px; color: var(--ink-3); letter-spacing: .04em; }
+h2.sec-title { font-family: var(--sans); line-height: 1.3; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; font-weight: 500; margin: 0; }
+h2 { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -0.02em; margin: 0; }
+
+/* Form */
+.fields { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+.f { display: block; border-bottom: 1px solid var(--rule); padding: 14px 0 10px; min-width: 0; transition: border-color 200ms var(--ease); }
+.f:focus-within { border-color: var(--rule-strong); }
+.f.full { grid-column: 1 / -1; }
+.f .l { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.f input, .f select { display: block; width: 100%; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 20px; letter-spacing: -0.015em; padding: 6px 0 0; outline: none; }
+.f input::placeholder { color: var(--ink-3); }
+.f .with-code { display: flex; align-items: baseline; gap: 8px; }
+.f .with-code span { font-size: 12px; color: var(--ink-3); letter-spacing: .08em; }
+.f input[type="date"] { font-size: 17px; }
+.inline { display: flex; align-items: baseline; gap: 10px; }
+.inline input { width: 1.4em; text-align: center; }
+.inline span { color: var(--ink-3); }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); grid-column: 1 / -1; }
+.texttabs { position: relative; display: inline-flex; gap: 22px; }
+.texttabs button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 17px; color: var(--ink-3); cursor: pointer; transition: color 200ms var(--ease); }
+.texttabs button[aria-checked="true"] { color: var(--ink); }
+.texttabs .bar { position: absolute; bottom: -2px; left: 0; height: 1.5px; background: var(--ink); transition: transform 260ms var(--ease), width 260ms var(--ease); }
+.check { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; user-select: none; }
+.check input { appearance: none; -webkit-appearance: none; margin: 0; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 3px; display: grid; place-items: center; cursor: pointer; transition: background-color 160ms var(--ease); }
+.check input::after { content: ""; width: 5px; height: 9px; border: solid var(--bg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-1px,-1px) scale(.6); opacity: 0; transition: transform 200ms var(--ease), opacity 120ms ease; }
+.check input:checked { background: var(--ink); }
+.check input:checked::after { opacity: 1; transform: rotate(45deg) translate(-1px,-1px) scale(1); }
+.check input:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+
+.price { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 20px 0 14px; border-bottom: 1px solid var(--rule-strong); grid-column: 1 / -1; }
+.price .l { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.price .amt { display: flex; align-items: baseline; gap: 0; font-family: var(--serif); font-size: 64px; line-height: 1; }
+.price .amt input { width: 1.9ch; margin-left: 2px; border: 0; background: none; font: inherit; color: var(--ink); outline: none; padding: 0; text-align: right; }
+.price select { border: 0; background: none; font: inherit; font-family: var(--sans); font-size: 13px; color: var(--ink-2); letter-spacing: .06em; appearance: none; -webkit-appearance: none; cursor: pointer; margin-left: 6px; }
+
+.btn { margin-top: 24px; width: 100%; height: 54px; border: 0; border-radius: 2px; background: var(--ink); color: var(--bg); font: inherit; font-size: 15px; font-weight: 500; letter-spacing: .01em; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; transition: transform 160ms var(--ease), opacity 160ms ease; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.btn .arr { transition: transform 200ms var(--ease); }
+@media (hover: hover) { .btn:hover .arr { transform: translateX(3px); } }
+.small { font-size: 12px; color: var(--ink-3); margin: 10px 0 0; }
+
+/* After */
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
+.status i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.after-head p { margin: 8px 0 0; color: var(--ink-2); }
+.after-head h2 { margin-top: 12px; }
+table.facts { width: 100%; border-collapse: collapse; margin-top: 24px; }
+.facts td { padding: 12px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.facts tr:last-child td { border-bottom: 1px solid var(--rule); }
+.facts td:last-child { text-align: right; }
+.facts .ok { color: var(--ok); }
+.facts .em { font-family: var(--serif); font-size: 30px; line-height: 1; }
+
+.ask { margin-top: 40px; }
+.ask-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 10px; }
+.ask-head h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: -0.01em; margin: 0; line-height: 1.1; }
+.ask-head span { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); flex: none; }
+.ch { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.ch b { font-weight: 500; }
+.ch small { display: block; font-size: 13px; color: var(--ink-2); }
+.act { border: 1px solid var(--ink); background: none; color: var(--ink); height: 34px; padding: 0 14px; border-radius: 2px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: transform 160ms var(--ease), background-color 200ms ease, color 200ms ease; white-space: nowrap; }
+.act:active { transform: scale(0.97); }
+.act.done { border-color: transparent; color: var(--ok); cursor: default; padding: 0; }
+.email-line { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+.email-line input { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; font-size: 16px; padding: 6px 0; outline: none; transition: border-color 200ms var(--ease); }
+.email-line input:focus { border-color: var(--ink); }
+.note { font-size: 13px; color: var(--ink-2); margin: 12px 0 0; font-style: italic; font-family: var(--serif); font-size: 17px; }
+.note.ok { color: var(--ok); }
+
+/* Trip list */
+.trip { list-style: none; margin: 0; padding: 0; }
+.trip a { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: padding 200ms var(--ease); }
+.trip li:first-child a { border-top: 1px solid var(--rule); }
+.trip .t { grid-column: 1; grid-row: 1; font-family: var(--serif); font-size: 24px; line-height: 1.1; }
+.trip .d { font-size: 13px; color: var(--ink-2); grid-column: 1; grid-row: 2; }
+.trip .arr { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--ink-3); transition: transform 200ms var(--ease), color 150ms ease; }
+@media (hover: hover) { .trip a:hover .arr { transform: translateX(3px); color: var(--ink); } }
+
+/* Steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; }
+.steps li { display: grid; grid-template-columns: 56px 1fr; gap: 8px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.steps .n { font-family: var(--serif); font-size: 44px; line-height: .9; }
+.steps b { display: block; font-weight: 500; font-size: 17px; }
+.steps span { color: var(--ink-2); font-size: 15px; }
+
+footer { padding: 28px 0 56px; font-size: 12px; color: var(--ink-2); display: grid; gap: 16px; }
+footer p { margin: 0; max-width: 62ch; line-height: 1.6; }
+footer nav { display: flex; gap: 20px; }
+footer .sig { font-family: var(--serif); font-size: 22px; color: var(--ink); }
+
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+input[type="date"]::-webkit-calendar-picker-indicator { opacity: .4; cursor: pointer; }
+.nights[hidden] { display: none; }
+
+.rise { animation: rise 700ms var(--ease) both; }
+.rise.d1 { animation-delay: 80ms; } .rise.d2 { animation-delay: 160ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+@media (min-width: 880px) {
+  .wrap { padding: 0 40px; }
+  .hero { padding: 72px 0 72px; }
+  .hero-foot { grid-template-columns: 1fr 360px; align-items: end; gap: 80px; margin-top: 56px; }
+  .lede { font-size: 22px; }
+  .sec { grid-template-columns: 280px 1fr; gap: 40px; padding: 56px 0 64px; }
+  .sec-head { flex-direction: column; gap: 6px; position: sticky; top: 24px; align-self: start; }
+  .sec-body { max-width: 640px; }
+  .fields { column-gap: 32px; }
+  .trip { columns: 2; column-gap: 40px; }
+  .trip li { break-inside: avoid; }
+  .trip li:nth-child(4) a { border-top: 1px solid var(--rule); }
+  .steps { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .steps li { grid-template-columns: 1fr; }
+  .steps .n { font-size: 64px; }
+  footer { grid-template-columns: 280px 1fr auto; gap: 40px; align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <a class="wordmark" href="#">Below</a>
+    <div class="mast-right">
+      <nav class="nav"><a href="#" aria-current="page">Watch</a><a href="#">Auto-hold</a></nav>
+      <button class="theme" type="button" aria-label="Toggle dark mode"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+  <div class="dateline"><span>Flight price alerts</span><span>Free, no account</span></div>
+
+  <section class="hero">
+    <h1 class="rise">Set your price.<br><em>We watch the fare.</em></h1>
+    <div class="hero-foot">
+      <p class="lede rise d1">Name a route and the most you will pay. <span>We check every hour. When the fare drops below, the booking link arrives on Telegram, as a notification or by email.</span></p>
+      <div class="figure rise d2" aria-label="Example">
+        <div class="cap"><span>BER to LIS, February</span><span>Limit €80</span></div>
+        <div class="big">€73<small>€116</small></div>
+        <p>Found this morning. 37% under the usual fare.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s1">
+    <div class="sec-head"><span class="sec-no">01</span><h2 class="sec-title" id="s1">The watch</h2></div>
+    <div class="sec-body">
+      <form id="watch" class="fields" novalidate>
+        <label class="f"><span class="l">From</span><span class="with-code"><input value="Berlin" placeholder="City or airport"><span>BER</span></span></label>
+        <label class="f"><span class="l">To</span><span class="with-code"><input value="Lisbon" placeholder="City or airport"><span>LIS</span></span></label>
+        <div class="toggle-row">
+          <div class="texttabs" role="radiogroup" aria-label="Trip type">
+            <button type="button" role="radio" aria-checked="true" data-v="return">Return</button>
+            <button type="button" role="radio" aria-checked="false" data-v="one_way">One way</button>
+            <span class="bar" aria-hidden="true"></span>
+          </div>
+          <label class="check"><input type="checkbox" checked>Direct only</label>
+        </div>
+        <label class="f"><span class="l">Earliest</span><input type="date" value="2027-01-08"></label>
+        <label class="f"><span class="l">Latest</span><input type="date" value="2027-03-10"></label>
+        <div class="f full nights"><span class="l">Nights</span><span class="inline"><input type="number" value="3" aria-label="Minimum nights"><span>to</span><input type="number" value="10" aria-label="Maximum nights"></span></div>
+        <div class="price">
+          <span class="l">Most you will pay,<br>all in</span>
+          <span class="amt">€<input type="number" value="80" aria-label="Maximum price"><select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option></select></span>
+        </div>
+        <div style="grid-column:1/-1">
+          <button class="btn" type="submit"><span>Start watching</span><span class="arr" aria-hidden="true">&rarr;</span></button>
+          <p class="small">Free. No account. Stop any time.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec" id="after" aria-labelledby="s2">
+    <div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title" id="s2">After you start</h2></div>
+    <div class="sec-body">
+      <div class="after-head">
+        <span class="status"><i></i>Watching</span>
+        <h2>BER to LIS</h2>
+        <p>Alert below €80</p>
+      </div>
+      <table class="facts">
+        <tr><td>Lowest now</td><td class="em">€73</td></tr>
+        <tr><td>Usually</td><td>€116</td></tr>
+        <tr><td>Difference</td><td class="ok">37% less</td></tr>
+      </table>
+
+      <div class="ask">
+        <div class="ask-head"><h3>How should we tell you?</h3><span>Required</span></div>
+        <div class="ch"><div><b>Telegram</b><small>A message with the booking link</small></div><button class="act" type="button" data-done="Opened">Connect</button></div>
+        <div class="ch"><div><b>Notifications</b><small>On this device</small></div><button class="act" type="button" data-done="On">Turn on</button></div>
+        <form class="ch" id="email"><div><b>Email</b><small>One message per drop, nothing else</small></div>
+          <div class="email-line"><input id="em" type="email" placeholder="you@example.com" aria-label="Email"><button class="act" data-done="Check your inbox">Save</button></div>
+        </form>
+        <p class="note" id="note">At least one is needed, so the link has somewhere to go.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s3">
+    <div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title" id="s3">For your trip to Lisbon</h2></div>
+    <div class="sec-body">
+      <ul class="trip">
+        <li><a href="#"><span class="t">Mobile data</span><span class="arr">&rarr;</span><span class="d">eSIM for Portugal</span></a></li>
+        <li><a href="#"><span class="t">Airport transfer</span><span class="arr">&rarr;</span><span class="d">LIS to the centre</span></a></li>
+        <li><a href="#"><span class="t">Things to do</span><span class="arr">&rarr;</span><span class="d">Tours and tickets</span></a></li>
+        <li><a href="#"><span class="t">Car rental</span><span class="arr">&rarr;</span><span class="d">Pick up at the airport</span></a></li>
+        <li><a href="#"><span class="t">Hotels</span><span class="arr">&rarr;</span><span class="d">For your dates</span></a></li>
+        <li><a href="#"><span class="t">Compare on Kiwi.com</span><span class="arr">&rarr;</span><span class="d">Same route, other dates</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s4">
+    <div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title" id="s4">How it works</h2></div>
+    <div class="sec-body" style="max-width:none">
+      <ol class="steps">
+        <li><span class="n">1</span><div><b>Tell us the trip</b><span>Route, a date window and your maximum price.</span></div></li>
+        <li><span class="n">2</span><div><b>We check every hour</b><span>Hundreds of airlines and agencies, worldwide.</span></div></li>
+        <li><span class="n">3</span><div><b>You book in one tap</b><span>The alert opens checkout with that exact flight.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span class="sig">Below</span>
+    <p>Free. Prices come from recent searches and are confirmed on the booking page. Bags and seats are extra. Some links are affiliate links, which keep Below free. Not affiliated with any airline.</p>
+    <nav><a href="#">Impressum</a><a href="#">Datenschutz</a></nav>
+  </footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  document.querySelector('.theme').addEventListener('click', function () {
+    var cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  });
+  var tabs = document.querySelector('.texttabs'), bar = tabs.querySelector('.bar');
+  function place(b) { bar.style.width = b.offsetWidth + 'px'; bar.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
+    place(b);
+    document.querySelector('.nights').hidden = b.dataset.v === 'one_way';
+  });
+  function init() { place(tabs.querySelector('[aria-checked="true"]')); }
+  init(); if (document.fonts) document.fonts.ready.then(init);
+  document.getElementById('watch').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('after').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  var note = document.getElementById('note');
+  document.querySelectorAll('.act').forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      if (c.closest('form')) { e.preventDefault(); var em = document.getElementById('em'); if (!em.value) { em.focus(); return; } }
+      c.textContent = c.dataset.done; c.classList.add('done');
+      note.textContent = 'Done. The link will reach you there.'; note.classList.add('ok');
+    });
+  });
+})();
+</script>
+</body>
+</html>
