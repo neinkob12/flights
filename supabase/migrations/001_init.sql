@@ -89,3 +89,18 @@ create policy fs_alerts_app on public.fs_alerts for all to anon, authenticated
 
 -- 002: browser push
 alter table public.fs_watches add column if not exists push_subscription jsonb;
+
+-- 003: price history, typical price, destination name
+alter table public.fs_watches add column if not exists typical_price numeric(10,2);
+alter table public.fs_watches add column if not exists destination_name text;
+create table if not exists public.fs_price_history (
+  id         bigserial primary key,
+  watch_id   uuid not null references public.fs_watches(id) on delete cascade,
+  price      numeric(10,2) not null,
+  typical    numeric(10,2),
+  checked_at timestamptz not null default now()
+);
+create index if not exists fs_price_history_watch_idx on public.fs_price_history (watch_id, checked_at);
+alter table public.fs_price_history enable row level security;
+create policy fs_price_history_app on public.fs_price_history for all to anon, authenticated
+  using ((select public.fs_authorized())) with check ((select public.fs_authorized()));

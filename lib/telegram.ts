@@ -1,6 +1,9 @@
 import { env } from "./env";
 
-export async function sendTelegram(chatId: number | string, html: string, button?: { text: string; url: string }) {
+type Button = { text: string; url: string };
+
+export async function sendTelegram(chatId: number | string, html: string, buttons?: Button | Button[]) {
+  const rows = buttons ? (Array.isArray(buttons) ? buttons : [buttons]).map((b) => [b]) : null;
   const res = await fetch(`https://api.telegram.org/bot${env("TELEGRAM_BOT_TOKEN")}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -9,7 +12,7 @@ export async function sendTelegram(chatId: number | string, html: string, button
       text: html,
       parse_mode: "HTML",
       disable_web_page_preview: true,
-      ...(button ? { reply_markup: { inline_keyboard: [[button]] } } : {}),
+      ...(rows ? { reply_markup: { inline_keyboard: rows } } : {}),
     }),
   });
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);

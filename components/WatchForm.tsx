@@ -3,12 +3,15 @@ import { useState } from "react";
 import { PlaceInput } from "./PlaceInput";
 import { AlertChannels } from "./AlertChannels";
 import type { Channels } from "@/lib/channels";
+import type { Stay } from "@/lib/stays";
+import { Stays } from "./Stays";
 
 const CURRENCIES = ["eur", "usd", "gbp", "chf", "cad", "aud", "pln", "sek", "nok", "dkk", "inr", "brl", "mxn", "try", "jpy"];
 
 type Result = {
   id: string; manageUrl: string; manageToken: string; telegramUrl: string | null; underTarget: boolean;
   current: { price: number; bookingUrl: string; departAt: string; returnAt: string | null } | null;
+  typical: number | null; city: string | null; stays: Stay[];
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -68,6 +71,17 @@ export function WatchForm({ channels }: { channels: Channels }) {
               {result.current ? fmt(result.current.price, currency) : "No recent price yet"}
             </span>
           </div>
+          {result.typical && (
+            <div className="row">
+              <span className="label">Usually</span>
+              <span className="value" style={{ color: "var(--ink-2)" }}>
+                {fmt(result.typical, currency)}
+                {result.current && result.current.price < result.typical * 0.95 && (
+                  <span className="saving">, now {Math.round((1 - result.current.price / result.typical) * 100)}% less</span>
+                )}
+              </span>
+            </div>
+          )}
           {result.current && (
             <div className="row">
               <span className="label">Status</span>
@@ -88,6 +102,8 @@ export function WatchForm({ channels }: { channels: Channels }) {
 
         <p className="section-label">How should we tell you?</p>
         <AlertChannels watchId={result.id} token={result.manageToken} channels={channels} telegramUrl={result.telegramUrl} />
+
+        <Stays city={result.city} stays={result.stays} />
 
         <div className="actions">
           <button className="btn link" onClick={() => setResult(null)}>Watch another flight</button>

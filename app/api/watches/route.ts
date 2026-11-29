@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { db, type Watch, T } from "@/lib/db";
 import { parseWatch } from "@/lib/validate";
-import { cheapestFare } from "@/lib/prices";
+import { searchFares } from "@/lib/prices";
+import { placeName } from "@/lib/places";
+import { stayLinks, stayDates } from "@/lib/stays";
 import { telegramStartLink } from "@/lib/telegram";
 import { appUrl } from "@/lib/env";
 
@@ -23,18 +25,25 @@ export async function POST(req: Request) {
 
   // Peek at today's price so the user immediately sees where they stand.
   let current: { price: number; bookingUrl: string; departAt: string; returnAt: string | null } | null = null;
-  try {
-    const f = await cheapestFare(input);
-    if (f) current = { price: f.price, bookingUrl: f.bookingUrl, departAt: f.departAt, returnAt: f.returnAt };
-  } catch (e) {
-    console.error("initial price check failed", e);
+  let typical: number | null = null;
+  const [search, city] = await Promise.all([searchFares(input).catch((e) => { console.error("initial price check failed", e); return null; }), placeName(input.destination)]);
+  if (search?.cheapest) {
+    const f = search.cheapest;
+    current = { price: f.price, bookingUrl: f.bookingUrl, departAt: f.departAt, returnAt: f.returnAt };
   }
+  typical = search?.typical ?? null;
 
   const { data, error } = await db().from(T.watches)
-    .insert({ ...input, last_price: current?.price ?? null, last_checked_at: current ? new Date().toISOString() : null })
+    .insert({ ...input, email: null, destination_name: city, typical_price: typical,
+      last_price: current?.price ?? null, last_checked_at: current ? new Date().toISOString() : null })
     .select("*").single();
   if (error || !data) return NextResponse.json({ error: "Could not save the watch." }, { status: 500 });
   const w = data as Watch;
+  if (current) await db().from(T.history).insert({ watch_id: w.id, price: current.price, typical });
+  const dates = current
+    ? stayDates(current.departAt, current.returnAt, w.nights_min)
+    : stayDates(w.depart_from, null, w.nights_min ?? 3);
+  const { stays } = await stayLinks(w.destination, w.origin, dates.checkin, dates.checkout, w.trip_type === "one_way");
   const manageUrl = `${appUrl()}/w/${w.id}?t=${w.manage_token}`;
 
   return NextResponse.json({
@@ -44,5 +53,8 @@ export async function POST(req: Request) {
     manageToken: w.manage_token,
     current,
     underTarget: current ? current.price <= Number(w.max_price) : false,
+    typical,
+    city,
+    stays,
   });
 }

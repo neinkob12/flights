@@ -1,12 +1,14 @@
 import { db, type Watch, T } from "./db";
-import { cheapestFare, type Fare } from "./prices";
+import { searchFares, type Fare } from "./prices";
 import { sendTelegram } from "./telegram";
 import { sendEmail, emailEnabled } from "./email";
 import { sendPush, pushEnabled } from "./push";
+import { stayLinks, stayDates } from "./stays";
+import { placeName } from "./places";
 import { appUrl } from "./env";
 import { money, day, escapeHtml, LOCK_TIPS } from "./format";
 
-const REALERT_DROP = 0.97;          // re-alert if price drops another 3%
+const REALERT_DROP = 0.97;            // re-alert if price drops another 3%
 const REALERT_AFTER_MS = 24 * 3600e3; // or once a day while it stays under target
 
 export function shouldAlert(w: Watch, fare: Fare): boolean {
@@ -16,26 +18,39 @@ export function shouldAlert(w: Watch, fare: Fare): boolean {
   return Date.now() - Date.parse(w.last_alert_at) > REALERT_AFTER_MS;
 }
 
-function route(w: Watch) {
-  return `${w.origin} to ${w.destination}`;
+/** "31% below usual", or null when the saving is too small or unknown. */
+export function savingText(price: number, typical: number | null): string | null {
+  if (!typical || typical <= price) return null;
+  const pct = Math.round((1 - price / typical) * 100);
+  return pct >= 5 ? `${pct}% below usual` : null;
 }
 
-export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
+const route = (w: Watch) => `${w.origin} to ${w.destination}`;
+
+export async function alertWatch(w: Watch, fare: Fare, typical: number | null): Promise<string[]> {
   const channels: string[] = [];
   const manage = `${appUrl()}/w/${w.id}?t=${w.manage_token}`;
-  const when = fare.returnAt ? `${day(fare.departAt)} – ${day(fare.returnAt)}` : day(fare.departAt);
+  const when = fare.returnAt ? `${day(fare.departAt)} to ${day(fare.returnAt)}` : day(fare.departAt);
   const stops = fare.transfers === 0 ? "direct" : `${fare.transfers} stop${fare.transfers > 1 ? "s" : ""}`;
   const price = money(fare.price, w.currency);
+  const saving = savingText(fare.price, typical);
+  const usual = typical ? `Usually around ${money(typical, w.currency)}.` : "";
+  const city = w.destination_name;
+  const { checkin, checkout } = stayDates(fare.departAt, fare.returnAt, w.nights_min);
+  const { stays } = await stayLinks(w.destination, w.origin, checkin, checkout, w.trip_type === "one_way");
+  const esim = stays.find((s) => s.id === "esim");
 
   if (w.telegram_chat_id) {
     const text =
-      `<b>${escapeHtml(route(w))} is ${price}</b>\n` +
+      `<b>${escapeHtml(route(w))} is ${price}</b>${saving ? `, ${saving}` : ""}\n` +
       `${when}, ${escapeHtml(fare.airline)}, ${stops}\n` +
-      `Below your ${money(Number(w.max_price), w.currency)} limit.\n\n` +
+      `${usual} Your limit: ${money(Number(w.max_price), w.currency)}.\n\n` +
       LOCK_TIPS.join("\n\n") +
       `\n\n<a href="${manage}">Manage this watch</a>`;
+    const buttons = [{ text: `Book flight for ${price}`, url: fare.bookingUrl }];
+    if (esim) buttons.push({ text: esim.detail, url: esim.url });
     try {
-      await sendTelegram(w.telegram_chat_id, text, { text: `Book for ${price}`, url: fare.bookingUrl });
+      await sendTelegram(w.telegram_chat_id, text, buttons);
       channels.push("telegram");
     } catch (e) {
       console.error("telegram failed", w.id, e);
@@ -46,7 +61,7 @@ export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
     try {
       const r = await sendPush(w.push_subscription, {
         title: `${route(w)} is ${price}`,
-        body: `${when}, ${fare.airline}, ${stops}. Tap to book.`,
+        body: [saving, `${when}, ${fare.airline}, ${stops}.`, "Tap to book."].filter(Boolean).join(". ").replace(".. ", ". "),
         url: fare.bookingUrl,
         tag: `watch-${w.id}`,
       });
@@ -58,17 +73,21 @@ export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
   }
 
   if (w.email && w.email_confirmed && emailEnabled()) {
+    const stayHtml = stays.length && city ? `
+        <p style="color:#6e6e73;margin:32px 0 8px;font-size:13px">For your trip to ${escapeHtml(city)}</p>
+        ${stays.map((s) => `<a href="${s.url}" style="display:block;color:#1d1d1f;text-decoration:none;padding:10px 0;border-top:1px solid #e5e5ea">${s.name} <span style="color:#6e6e73">${s.detail}</span></a>`).join("")}` : "";
     const html = `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:480px;color:#1d1d1f;font-size:15px;line-height:1.5">
         <p style="color:#6e6e73;margin:0 0 4px">${escapeHtml(route(w))}</p>
         <h1 style="font-size:32px;font-weight:600;letter-spacing:-0.03em;margin:0 0 4px">${price}</h1>
-        <p style="color:#6e6e73;margin:0 0 24px">${when}, ${escapeHtml(fare.airline)}, ${stops}</p>
+        <p style="color:#6e6e73;margin:0 0 24px">${saving ? `${saving}. ` : ""}${when}, ${escapeHtml(fare.airline)}, ${stops}</p>
         <a href="${fare.bookingUrl}" style="display:inline-block;background:#1d1d1f;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:500">Book for ${price}</a>
+        ${stayHtml}
         <p style="color:#6e6e73;font-size:13px;margin:28px 0 0">${LOCK_TIPS.join("<br><br>")}</p>
         <p style="color:#a1a1a6;font-size:12px;margin:28px 0 0"><a href="${manage}" style="color:#a1a1a6">Manage or stop this watch</a></p>
       </div>`;
     try {
-      await sendEmail(w.email, `${route(w)} is ${price}`, html);
+      await sendEmail(w.email, `${route(w)} is ${price}${saving ? `, ${saving}` : ""}`, html);
       channels.push("email");
     } catch (e) {
       console.error("email failed", w.id, e);
@@ -100,10 +119,17 @@ export async function runCheck(limit = 40, budgetMs = 50_000) {
     }
     try {
       const from = w.depart_from < today ? today : w.depart_from;
-      const fare = await cheapestFare({ ...w, depart_from: from });
-      const patch: Partial<Watch> = { last_checked_at: new Date().toISOString(), last_price: fare?.price ?? null };
+      const { cheapest: fare, typical } = await searchFares({ ...w, depart_from: from });
+      const patch: Partial<Watch> = {
+        last_checked_at: new Date().toISOString(),
+        last_price: fare?.price ?? null,
+        typical_price: typical ?? w.typical_price,
+      };
+      if (!w.destination_name) patch.destination_name = await placeName(w.destination);
+      if (fare) await db().from(T.history).insert({ watch_id: w.id, price: fare.price, typical });
+
       if (fare && shouldAlert(w, fare)) {
-        const channels = await alertWatch(w, fare);
+        const channels = await alertWatch({ ...w, ...patch } as Watch, fare, typical ?? w.typical_price);
         if (channels.length) {
           patch.last_alert_price = fare.price;
           patch.last_alert_at = new Date().toISOString();

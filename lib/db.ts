@@ -14,7 +14,7 @@ export function db(): SupabaseClient {
   return client;
 }
 
-export const T = { watches: "fs_watches", alerts: "fs_alerts" } as const;
+export const T = { watches: "fs_watches", alerts: "fs_alerts", history: "fs_price_history" } as const;
 
 export type Watch = {
   id: string;
@@ -36,6 +36,8 @@ export type Watch = {
   active: boolean;
   last_checked_at: string | null;
   last_price: number | null;
+  typical_price: number | null;
+  destination_name: string | null;
   last_alert_price: number | null;
   last_alert_at: string | null;
   created_at: string;

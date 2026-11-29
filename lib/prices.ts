@@ -49,10 +49,20 @@ export function bookingLink(path: string): string {
   return url.toString();
 }
 
+export type FareSearch = { cheapest: Fare | null; typical: number | null; samples: number };
+
 /** Cheapest fare matching the watch, or null if nothing found. */
-export async function cheapestFare(w: Pick<Watch,
+export async function cheapestFare(...args: Parameters<typeof searchFares>): Promise<Fare | null> {
+  return (await searchFares(...args)).cheapest;
+}
+
+/**
+ * Cheapest matching fare plus the "typical" price: the median of the cheapest
+ * fare per departure day across the window. That is what this trip usually costs.
+ */
+export async function searchFares(w: Pick<Watch,
   "origin" | "destination" | "depart_from" | "depart_to" | "trip_type" |
-  "nights_min" | "nights_max" | "direct_only" | "currency">): Promise<Fare | null> {
+  "nights_min" | "nights_max" | "direct_only" | "currency">): Promise<FareSearch> {
   const token = env("TRAVELPAYOUTS_TOKEN");
   const oneWay = w.trip_type === "one_way";
   const fares: Fare[] = [];
@@ -101,5 +111,12 @@ export async function cheapestFare(w: Pick<Watch,
     }
   }
   fares.sort((a, b) => a.price - b.price);
-  return fares[0] ?? null;
+  const perDay = new Map<string, number>();
+  for (const f of fares) {
+    const d = f.departAt.slice(0, 10);
+    if (!perDay.has(d)) perDay.set(d, f.price); // sorted ascending, so first is the day's minimum
+  }
+  const mins = [...perDay.values()].sort((a, b) => a - b);
+  const typical = mins.length >= 3 ? mins[Math.floor(mins.length / 2)] : null;
+  return { cheapest: fares[0] ?? null, typical, samples: mins.length };
 }
