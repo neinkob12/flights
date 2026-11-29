@@ -16,6 +16,7 @@
     "SUPABASE_KEY": "sb_publishable_r9NjJbgBPdAIXkF__qNq5A_qLjGq4ce",
     "VAPID_PUBLIC_KEY": "BMlqxoBr4V5xWP3HdWidx0prIxZZWvIdambCsJqFb1AwY8TXk8bkbWJX_OwnQjdqrqxU0uAs-EDg5ue_nums8HU",
     "TRAVELPAYOUTS_MARKER": "813694",
-    "TRAVELPAYOUTS_TRS": "608440"
+    "TRAVELPAYOUTS_TRS": "608440",
+    "EMAIL_FROM": "Below <alerts@traveltuesday2026.com>"
   }
 }

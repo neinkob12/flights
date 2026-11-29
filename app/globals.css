@@ -249,3 +249,13 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: .45; cursor: po
 @media (hover: hover) { .link-row:hover { background: var(--fill-2); } }
 .chevron { width: 7px; height: 7px; flex: none; border: solid var(--ink-3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-left: 2px; }
 .saving { color: var(--ok); }
+
+/* Legal pages */
+.legal h2 { font-size: 28px; letter-spacing: -0.03em; margin: 0 0 16px; }
+.legal h3 { font-size: 17px; font-weight: 600; margin: 28px 0 6px; letter-spacing: -0.015em; }
+.legal h4 { font-size: 15px; font-weight: 600; margin: 20px 0 4px; }
+.legal p, .legal li { color: var(--ink-2); font-size: 15px; }
+.legal ul { padding-left: 18px; }
+.legal a { color: var(--ink); }
+footer nav { display: flex; gap: 16px; margin-top: 12px; }
+footer nav a { color: var(--ink-3); text-decoration: none; }

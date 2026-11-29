@@ -27,8 +27,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           {children}
           <footer>
-            Free. Prices come from recent searches and are confirmed on the booking page.
-            Bags and seats are extra. Not affiliated with any airline.
+            Free to use. Prices come from recent searches and are confirmed on the booking page.
+            Bags and seats are extra. Below earns a commission on some bookings through partner links,
+            at no extra cost to you. Not affiliated with any airline.
+            <nav><a href="/impressum">Impressum</a><a href="/datenschutz">Privacy</a><a href="/setup">Status</a></nav>
           </footer>
         </div>
       </body>
