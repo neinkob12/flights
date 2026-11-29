@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Channels } from "@/lib/channels";
+import { IconSend, IconBell, IconMail, IconCheck } from "./flow/icons";
 
 type PushState = "idle" | "busy" | "on" | "denied" | "unsupported" | "ios-install" | "in-app" | "error";
 type EmailState = "idle" | "busy" | "sent" | "on" | "error";
@@ -23,8 +24,8 @@ function detectPush(): PushState {
 }
 
 const pushHint: Partial<Record<PushState, string>> = {
-  "in-app": "Open this page in Safari or Chrome to turn on notifications.",
-  "ios-install": "On iPhone: tap Share, then Add to Home Screen. Open Below from there and turn this on.",
+  "in-app": "Open this page in Safari or Chrome for notifications, or use Telegram.",
+  "ios-install": "On iPhone, notifications work after Share, Add to Home Screen. Or use Telegram.",
   unsupported: "This browser does not support notifications.",
   denied: "Notifications are blocked for this site in your browser settings.",
   error: "Could not turn on notifications. Try again.",
@@ -88,40 +89,42 @@ export function AlertChannels({ watchId, token, channels, telegramUrl, connected
   const hint = pushHint[push];
   return (
     <>
-      <div className="group">
+      <div className="card">
         {channels.telegram && telegramUrl && (
-          <div className="row">
-            <span className="label">Telegram</span>
-            <div className="value">
-              {tgOn ? <span className="caption">Connected</span>
-                : tgClicked ? <><span className="caption">Tap Start in Telegram</span><span className="spinner" /></>
-                : <a className="chip" href={telegramUrl} target="_blank" rel="noopener" onClick={() => setTgClicked(true)}>Connect</a>}
-            </div>
+          <div className="channel">
+            <span className="ico"><IconSend /></span>
+            <div className="txt"><div className="nm">Telegram</div><div className="ds">Instant message with the booking link</div></div>
+            {tgOn ? <span className="ok"><IconCheck />On</span>
+              : tgClicked ? <span className="caption" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>Tap Start<span className="spinner" /></span>
+              : <a className="chip-btn" href={telegramUrl} target="_blank" rel="noopener" onClick={() => setTgClicked(true)}>Connect</a>}
           </div>
         )}
         {channels.push && (
-          <div className="row">
-            <span className="label">Notifications</span>
-            <div className="value">
-              {push === "on" ? <span className="caption">On</span>
+          <>
+            <div className="channel">
+              <span className="ico"><IconBell /></span>
+              <div className="txt"><div className="nm">Notification</div><div className="ds">On this phone or computer</div></div>
+              {push === "on" ? <span className="ok"><IconCheck />On</span>
                 : push === "busy" ? <span className="spinner" />
-                : <button type="button" className="chip" onClick={enablePush} disabled={push !== "idle" && push !== "error"}>Turn on</button>}
+                : <button type="button" className="chip-btn" onClick={enablePush} disabled={push !== "idle" && push !== "error"}>Turn on</button>}
             </div>
-          </div>
+            {hint && <div className="hint">{hint}</div>}
+          </>
         )}
         {channels.email && (
-          <form className="row" onSubmit={saveEmail}>
-            <span className="label">Email</span>
-            <div className="value">
-              {emailState === "on" ? <span className="caption">On</span> : emailState === "sent" ? <span className="caption">Check your inbox</span> : (<>
+          <form className="channel" onSubmit={saveEmail} style={{ alignItems: "flex-start" }}>
+            <span className="ico"><IconMail /></span>
+            <div className="txt">
+              <div className="nm">Email</div>
+              {emailState === "on" ? <div className="ds">On</div> : emailState === "sent" ? <div className="ds">Check your inbox and confirm</div> : (
                 <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-                <button className="chip" disabled={emailState === "busy" || !email}>{emailState === "busy" ? "Saving" : "Save"}</button>
-              </>)}
+              )}
             </div>
+            {emailState === "on" || emailState === "sent" ? <span className="ok"><IconCheck />{emailState === "on" ? "On" : "Sent"}</span>
+              : <button className="chip-btn" disabled={emailState === "busy" || !email}>{emailState === "busy" ? "Saving" : "Save"}</button>}
           </form>
         )}
       </div>
-      {hint && <p className="caption" style={{ margin: "10px 16px 0" }}>{hint}</p>}
       {emailError && <p className="error">{emailError}</p>}
     </>
   );

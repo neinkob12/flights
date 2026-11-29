@@ -57,54 +57,77 @@ export function bookingLink(path: string): string {
   return url.toString();
 }
 
-export type FareSearch = { cheapest: Fare | null; typical: number | null; samples: number };
+export type FareSearch = {
+  cheapest: Fare | null;
+  typical: number | null; // median of cheapest fare per departure day
+  low: number | null;     // 25th percentile
+  high: number | null;    // 75th percentile
+  samples: number;
+};
+
+export type SearchInput = Pick<Watch,
+  "origin" | "destination" | "depart_from" | "depart_to" | "trip_type" |
+  "nights_min" | "nights_max" | "direct_only" | "currency"> &
+  Partial<Pick<Watch, "return_from" | "return_to" | "direct_return">>;
 
 /** Cheapest fare matching the watch, or null if nothing found. */
-export async function cheapestFare(...args: Parameters<typeof searchFares>): Promise<Fare | null> {
-  return (await searchFares(...args)).cheapest;
+export async function cheapestFare(w: SearchInput): Promise<Fare | null> {
+  return (await searchFares(w)).cheapest;
 }
 
+async function tpQuery(params: Record<string, string>): Promise<TpItem[]> {
+  const q = new URLSearchParams({ ...params, token: env("TRAVELPAYOUTS_TOKEN") });
+  const res = await fetch(`https://api.travelpayouts.com/aviasales/v3/prices_for_dates?${q}`, {
+    headers: { "Accept-Encoding": "gzip" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Travelpayouts ${res.status}: ${await res.text()}`);
+  const body = (await res.json()) as { success: boolean; data: TpItem[]; error?: string };
+  if (!body.success) throw new Error(`Travelpayouts error: ${body.error}`);
+  return body.data;
+}
+
+const pct = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+
 /**
- * Cheapest matching fare plus the "typical" price: the median of the cheapest
- * fare per departure day across the window. That is what this trip usually costs.
+ * Cheapest matching fare plus the price spread: per departure day we take the
+ * cheapest fare, then median and quartiles over those days. That is what this
+ * trip usually costs. "ANY" as destination searches all destinations.
  */
-export async function searchFares(w: Pick<Watch,
-  "origin" | "destination" | "depart_from" | "depart_to" | "trip_type" |
-  "nights_min" | "nights_max" | "direct_only" | "currency">): Promise<FareSearch> {
-  const token = env("TRAVELPAYOUTS_TOKEN");
+export async function searchFares(w: SearchInput): Promise<FareSearch> {
   const oneWay = w.trip_type === "one_way";
+  const anywhere = w.destination === "ANY";
   const fares: Fare[] = [];
 
   for (const month of monthsBetween(w.depart_from, w.depart_to)) {
-    const q = new URLSearchParams({
+    const items = await tpQuery({
       origin: w.origin,
-      destination: w.destination,
+      ...(anywhere ? {} : { destination: w.destination }),
       departure_at: month,
       currency: w.currency,
       market: marketFor(w.currency),
       sorting: "price",
-      direct: String(w.direct_only),
+      direct: "false", // filtered per leg below
       one_way: String(oneWay),
       limit: "1000",
       page: "1",
-      token,
     });
-    const res = await fetch(`https://api.travelpayouts.com/aviasales/v3/prices_for_dates?${q}`, {
-      headers: { "Accept-Encoding": "gzip" },
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`Travelpayouts ${res.status}: ${await res.text()}`);
-    const body = (await res.json()) as { success: boolean; data: TpItem[]; error?: string };
-    if (!body.success) throw new Error(`Travelpayouts error: ${body.error}`);
 
-    for (const it of body.data) {
+    for (const it of items) {
       const day = it.departure_at.slice(0, 10);
       if (day < w.depart_from || day > w.depart_to) continue;
+      if (w.direct_only && it.transfers > 0) continue;
       if (!oneWay) {
         if (!it.return_at) continue;
-        const n = nightsBetween(it.departure_at, it.return_at);
-        if (w.nights_min && n < w.nights_min) continue;
-        if (w.nights_max && n > w.nights_max) continue;
+        const back = it.return_at.slice(0, 10);
+        if (w.return_from && w.return_to) {
+          if (back < w.return_from || back > w.return_to) continue;
+        } else {
+          const n = nightsBetween(it.departure_at, it.return_at);
+          if (w.nights_min && n < w.nights_min) continue;
+          if (w.nights_max && n > w.nights_max) continue;
+        }
+        if (w.direct_return && (it.return_transfers ?? 0) > 0) continue;
       }
       fares.push({
         price: it.price,
@@ -126,7 +149,35 @@ export async function searchFares(w: Pick<Watch,
     if (!perDay.has(d)) perDay.set(d, f.price); // sorted ascending, so first is the day's minimum
   }
   const mins = [...perDay.values()].sort((a, b) => a - b);
-  // Only trust a 'usual price' when we have enough distinct departure days.
-  const typical = mins.length >= 7 ? mins[Math.floor(mins.length / 2)] : null;
-  return { cheapest: fares[0] ?? null, typical, samples: mins.length };
+  // Only trust a 'usual price' when we have enough distinct departure days (and a fixed destination).
+  const enough = !anywhere && mins.length >= 7;
+  return {
+    cheapest: fares[0] ?? null,
+    typical: enough ? pct(mins, 0.5) : null,
+    low: enough ? pct(mins, 0.25) : null,
+    high: enough ? pct(mins, 0.75) : null,
+    samples: mins.length,
+  };
+}
+
+/** Cheapest one-way price per day in a month, for the calendar. */
+export async function calendarPrices(origin: string, destination: string | null, month: string, currency: string): Promise<Record<string, number>> {
+  const items = await tpQuery({
+    origin,
+    ...(destination && destination !== "ANY" ? { destination } : {}),
+    departure_at: month,
+    currency,
+    market: marketFor(currency),
+    sorting: "price",
+    direct: "false",
+    one_way: "true",
+    limit: "1000",
+    page: "1",
+  });
+  const out: Record<string, number> = {};
+  for (const it of items) {
+    const d = it.departure_at.slice(0, 10);
+    if (out[d] == null || it.price < out[d]) out[d] = it.price;
+  }
+  return out;
 }

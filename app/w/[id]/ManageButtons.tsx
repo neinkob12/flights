@@ -21,7 +21,7 @@ export function ManageButtons({ id, token, active }: { id: string; token: string
   return (
     <>
       <button className="btn secondary" disabled={busy} onClick={toggle}>{active ? "Pause watch" : "Resume watch"}</button>
-      <button className="btn link" disabled={busy} onClick={remove}>
+      <button className="btn ghost" disabled={busy} onClick={remove}>
         {confirmDelete ? "Tap again to delete everything" : "Delete watch and data"}
       </button>
     </>

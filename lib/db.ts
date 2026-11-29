@@ -24,6 +24,14 @@ export type Watch = {
   depart_from: string;
   depart_to: string;
   trip_type: "one_way" | "return";
+  return_from: string | null;
+  return_to: string | null;
+  direct_return: boolean;
+  booked_depart_at: string | null;
+  booked_return_at: string | null;
+  trip_reminders: boolean;
+  reminder_sent_at: string | null;
+  claim_prompt_sent_at: string | null;
   nights_min: number | null;
   nights_max: number | null;
   direct_only: boolean;

@@ -24,12 +24,12 @@ export async function POST(req: Request) {
   }
 
   // Peek at today's price so the user immediately sees where they stand.
-  let current: { price: number; bookingUrl: string; departAt: string; returnAt: string | null } | null = null;
+  let current: { price: number; bookingUrl: string; departAt: string; returnAt: string | null; destination: string } | null = null;
   let typical: number | null = null;
-  const [search, city] = await Promise.all([searchFares(input).catch((e) => { console.error("initial price check failed", e); return null; }), placeName(input.destination)]);
+  const [search, city] = await Promise.all([searchFares(input).catch((e) => { console.error("initial price check failed", e); return null; }), input.destination === "ANY" ? Promise.resolve(null) : placeName(input.destination)]);
   if (search?.cheapest) {
     const f = search.cheapest;
-    current = { price: f.price, bookingUrl: f.bookingUrl, departAt: f.departAt, returnAt: f.returnAt };
+    current = { price: f.price, bookingUrl: f.bookingUrl, departAt: f.departAt, returnAt: f.returnAt, destination: f.destination };
   }
   typical = search?.typical ?? null;
 
@@ -42,8 +42,9 @@ export async function POST(req: Request) {
   if (current) await db().from(T.history).insert({ watch_id: w.id, price: current.price, typical });
   const dates = current
     ? stayDates(current.departAt, current.returnAt, w.nights_min)
-    : stayDates(w.depart_from, null, w.nights_min ?? 3);
-  const { stays } = await stayLinks(w.destination, w.origin, dates.checkin, dates.checkout, w.trip_type === "one_way");
+    : stayDates(w.depart_from, w.return_from, 3);
+  const dest = current?.destination ?? (w.destination === "ANY" ? null : w.destination);
+  const { stays, city: stayCity } = dest ? await stayLinks(dest, w.origin, dates.checkin, dates.checkout, w.trip_type === "one_way") : { stays: [], city: null };
   const manageUrl = `${appUrl()}/w/${w.id}?t=${w.manage_token}`;
 
   return NextResponse.json({
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     current,
     underTarget: current ? current.price <= Number(w.max_price) : false,
     typical,
-    city,
+    city: city ?? stayCity,
     stays,
   });
 }
