@@ -56,7 +56,7 @@ export default async function ManagePage({ params, searchParams }: {
         <div className="row"><span className="label">Trip</span><span className="value caption">{w.trip_type === "return" ? "Return" : "One way"}{w.direct_only ? ", direct" : ""}</span></div>
         <div className="row"><span className="label">Leaving</span><span className="value caption">{dates}</span></div>
         {w.trip_type === "return" && w.nights_min && <div className="row"><span className="label">Nights</span><span className="value caption">{w.nights_min} to {w.nights_max ?? "any"}</span></div>}
-        <div className="row"><span className="label">Lowest now</span><span className="value caption">{w.last_price != null ? money(Number(w.last_price), w.currency) : "Not checked yet"}{saving && <span className="saving">, {saving}</span>}</span></div>
+        <div className="row"><span className="label">Lowest now</span><span className="value caption"><span>{w.last_price != null ? money(Number(w.last_price), w.currency) : "Not checked yet"}{saving && <span className="saving">{`, ${saving}`}</span>}</span></span></div>
         {typical != null && <div className="row"><span className="label">Usually</span><span className="value caption">{money(typical, w.currency)}</span></div>}
       </div>
 

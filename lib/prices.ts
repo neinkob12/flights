@@ -117,6 +117,7 @@ export async function searchFares(w: Pick<Watch,
     if (!perDay.has(d)) perDay.set(d, f.price); // sorted ascending, so first is the day's minimum
   }
   const mins = [...perDay.values()].sort((a, b) => a - b);
-  const typical = mins.length >= 3 ? mins[Math.floor(mins.length / 2)] : null;
+  // Only trust a 'usual price' when we have enough distinct departure days.
+  const typical = mins.length >= 7 ? mins[Math.floor(mins.length / 2)] : null;
   return { cheapest: fares[0] ?? null, typical, samples: mins.length };
 }

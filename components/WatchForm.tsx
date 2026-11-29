@@ -77,10 +77,12 @@ export function WatchForm({ channels, defaultCurrency = "eur" }: { channels: Cha
             <div className="row">
               <span className="label">Usually</span>
               <span className="value" style={{ color: "var(--ink-2)" }}>
-                {fmt(result.typical, currency)}
-                {result.current && result.current.price < result.typical * 0.95 && (
-                  <span className="saving">, now {Math.round((1 - result.current.price / result.typical) * 100)}% less</span>
-                )}
+                <span>
+                  {fmt(result.typical, currency)}
+                  {result.current && result.current.price < result.typical * 0.95 && (
+                    <span className="saving">{`, now ${Math.round((1 - result.current.price / result.typical) * 100)}% less`}</span>
+                  )}
+                </span>
               </span>
             </div>
           )}
