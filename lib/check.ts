@@ -3,7 +3,8 @@ import { searchFares, type Fare } from "./prices";
 import { sendTelegram } from "./telegram";
 import { sendEmail, emailEnabled } from "./email";
 import { sendPush, pushEnabled } from "./push";
-import { stayLinks, stayDates } from "./stays";
+import { stayDates } from "./stays";
+import { tripExtras, alertPicks } from "./trip-extras";
 import { placeName } from "./places";
 import { appUrl } from "./env";
 import { money, day, escapeHtml, LOCK_TIPS, PARTNER_NOTE, withSub } from "./format";
@@ -37,8 +38,9 @@ export async function alertWatch(w: Watch, fare: Fare, typical: number | null): 
   const usual = typical ? `Usually around ${money(typical, w.currency)}.` : "";
   const city = w.destination_name;
   const { checkin, checkout } = stayDates(fare.departAt, fare.returnAt, w.nights_min);
-  const { stays } = await stayLinks(w.destination, w.origin, checkin, checkout, w.trip_type === "one_way");
-  const esim = stays.find((s) => s.id === "esim");
+  const trip = await tripExtras(w.destination, w.origin, checkin, checkout, w.trip_type === "one_way", "alert");
+  const stays = trip.extras.filter((e) => e.category !== "luggage" && e.category !== "claim");
+  const picks = alertPicks(trip.extras, 2);
 
   if (w.telegram_chat_id) {
     const text =
@@ -48,7 +50,7 @@ export async function alertWatch(w: Watch, fare: Fare, typical: number | null): 
       LOCK_TIPS.join("\n\n") +
       `\n\n${PARTNER_NOTE} <a href="${manage}">Manage this watch</a>`;
     const buttons = [{ text: `See flight from ${price}`, url: withSub(fare.bookingUrl, "tg") }];
-    if (esim) buttons.push({ text: esim.detail, url: esim.url });
+    for (const p of picks) buttons.push({ text: p.detail, url: p.url });
     try {
       await sendTelegram(w.telegram_chat_id, text, buttons);
       channels.push("telegram");
