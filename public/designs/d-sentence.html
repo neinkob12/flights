@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Below, variant D: Sentence</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #fafafa;
+  --ink: #0a0a0a;
+  --ink-2: #666666;
+  --ink-3: #a3a3a3;
+  --line: #ebebeb;
+  --line-2: #d9d9d9;
+  --hover: #f4f4f4;
+  --ok: #1a7f37;
+  --focus: rgba(0,0,0,.12);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0a0a0a; --panel: #111111; --ink: #ededed; --ink-2: #a1a1a1; --ink-3: #5c5c5c;
+    --line: #1f1f1f; --line-2: #2e2e2e; --hover: #171717; --ok: #3fb950; --focus: rgba(255,255,255,.14);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0a; --panel: #111111; --ink: #ededed; --ink-2: #a1a1a1; --ink-3: #5c5c5c;
+  --line: #1f1f1f; --line-2: #2e2e2e; --hover: #171717; --ok: #3fb950; --focus: rgba(255,255,255,.14);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; font-size: 14px; line-height: 1.5; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.shell { max-width: 880px; margin: 0 auto; padding: 0 20px 56px; }
+kbd { font-family: var(--mono); font-size: 11px; line-height: 1; color: var(--ink-2); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 3px 5px; background: var(--bg); min-width: 20px; text-align: center; display: inline-block; }
+
+.top { display: flex; align-items: center; justify-content: space-between; height: 56px; border-bottom: 1px solid var(--line); margin: 0 -20px; padding: 0 20px; }
+.wordmark { font-weight: 600; font-size: 15px; letter-spacing: -0.03em; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.wordmark svg { width: 16px; height: 16px; }
+.top-right { display: flex; align-items: center; gap: 4px; }
+.nav { display: flex; gap: 2px; }
+.nav a { font-size: 13px; color: var(--ink-2); text-decoration: none; padding: 6px 10px; border-radius: 6px; transition: background-color 150ms ease, color 150ms ease; }
+.nav a[aria-current] { color: var(--ink); }
+@media (hover: hover) { .nav a:hover { background: var(--hover); color: var(--ink); } }
+.theme { width: 30px; height: 30px; border-radius: 6px; border: 0; background: none; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 160ms var(--ease), background-color 150ms ease; }
+.theme:active { transform: scale(0.94); }
+@media (hover: hover) { .theme:hover { background: var(--hover); color: var(--ink); } }
+.theme svg { width: 14px; height: 14px; }
+
+.hero { padding: 56px 0 0; }
+.pill { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px 4px 8px; }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+h1 { font-size: 15px; font-weight: 500; margin: 20px 0 0; letter-spacing: -0.01em; color: var(--ink-2); }
+h1 b { color: var(--ink); font-weight: 500; }
+
+/* The sentence */
+.sentence { font-size: clamp(28px, 7.6vw, 52px); line-height: 1.32; letter-spacing: -0.035em; font-weight: 500; margin: 14px 0 0; color: var(--ink-3); text-wrap: pretty; }
+.f { display: inline-block; position: relative; color: var(--ink); white-space: nowrap; }
+.f input, .f select, .tw {
+  font: inherit; letter-spacing: inherit; color: var(--ink); background: none; border: 0; padding: 0 2px; margin: 0;
+  outline: none; field-sizing: content; min-width: 1ch;
+  border-bottom: 2px dotted var(--line-2); border-radius: 0; transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.f input:focus, .f select:focus, .tw:focus-visible { border-bottom: 2px solid var(--ink); background: var(--hover); border-radius: 4px 4px 0 0; }
+.f input::placeholder { color: var(--ink-3); }
+.f .pre { color: var(--ink); }
+.f .p { color: var(--ink-3); }
+.tw { cursor: pointer; border-bottom-style: dashed; }
+.tw:active { transform: scale(0.98); }
+.f select { appearance: none; -webkit-appearance: none; cursor: pointer; font-size: .5em; vertical-align: middle; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 2px 6px; margin-left: 6px; letter-spacing: 0; font-family: var(--mono); }
+.nights[hidden] { display: none; }
+.sug[hidden] { display: none; }
+.sug { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; font-size: 13px; letter-spacing: 0; font-weight: 400; line-height: 1.4; background: var(--bg); border: 1px solid var(--line-2); border-radius: 10px; padding: 4px; box-shadow: 0 10px 30px -12px rgba(0,0,0,.25); width: 250px; white-space: normal; transform-origin: top left; animation: pop 180ms var(--ease) both; }
+.sug .o { display: flex; gap: 10px; padding: 7px 8px; border-radius: 6px; color: var(--ink-2); }
+.sug .o[aria-selected="true"] { background: var(--hover); color: var(--ink); }
+.sug b { font-family: var(--mono); font-weight: 500; color: var(--ink); width: 30px; }
+@keyframes pop { from { opacity: 0; transform: scale(.97) translateY(-4px); } }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font: inherit; font-weight: 500; font-size: 14px; cursor: pointer; transition: transform 160ms var(--ease), opacity 150ms ease; }
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); }
+.btn kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 30%, transparent); opacity: .8; }
+.hint { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+.explain { flex-basis: 100%; margin: 4px 0 0; color: var(--ink-2); font-size: 14px; max-width: 560px; }
+
+/* Sections */
+.sec { margin-top: 72px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sec-h h2 { margin: 0; font-size: 13px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.sec-h span { font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+
+.panel { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.p-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 8px; }
+.status i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: ring 2.4s var(--ease) infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+.p-route { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+.p-route span { color: var(--ink-3); font-weight: 400; margin: 0 4px; font-family: -apple-system, "Inter", sans-serif; }
+.p-limit { margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-bottom: 1px solid var(--line); }
+.stats div { padding: 14px 16px; }
+.stats div + div { border-left: 1px solid var(--line); }
+.stats small { display: block; font-size: 12px; color: var(--ink-2); }
+.stats b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stats .ok b { color: var(--ok); }
+.ch-h { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 16px 6px; }
+.ch-h h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.ch-h span { font-size: 11px; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 1px 6px; }
+.opts { padding: 4px 6px 6px; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 8px; transition: background-color 150ms ease; }
+@media (hover: hover) { .opt:hover { background: var(--hover); } }
+.opt .n { flex: 1; min-width: 0; }
+.opt .n b { font-weight: 500; display: block; }
+.opt .n small { color: var(--ink-2); font-size: 12px; }
+.opt input { flex: 1; min-width: 0; height: 34px; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); border-radius: 7px; padding: 0 10px; font: inherit; outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+.opt input:focus { border-color: var(--ink-3); box-shadow: 0 0 0 3px var(--focus); }
+.opt .lbl { width: 56px; flex: none; font-weight: 500; }
+.sbtn { flex: none; height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: transform 160ms var(--ease), border-color 150ms ease; }
+.sbtn:active { transform: scale(0.97); }
+.sbtn kbd { padding: 2px 4px; min-width: 16px; font-size: 10px; }
+.sbtn.done { border-color: transparent; background: none; color: var(--ok); cursor: default; }
+.need { margin: 0; padding: 10px 16px 14px; font-size: 12px; color: var(--ink-2); border-top: 1px solid var(--line); }
+.need.ok { color: var(--ok); }
+
+.links { display: grid; grid-template-columns: 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.links a { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 52px; text-decoration: none; border-top: 1px solid var(--line); transition: background-color 150ms ease; }
+.links a:first-child { border-top: 0; }
+@media (hover: hover) { .links a:hover { background: var(--hover); } .links a:hover .arr { transform: translate(2px, -2px); color: var(--ink); } }
+.links .t { font-weight: 500; flex: none; }
+.links .d { color: var(--ink-2); flex: 1; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.links .arr { color: var(--ink-3); transition: transform 200ms var(--ease), color 150ms ease; font-size: 13px; }
+
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.steps li { padding: 16px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 32px 1fr; }
+.steps li:first-child { border-top: 0; }
+.steps .x { font-family: var(--mono); font-size: 12px; color: var(--ink-3); padding-top: 2px; }
+.steps b { display: block; font-weight: 500; }
+.steps span { color: var(--ink-2); }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 12px; color: var(--ink-2); }
+footer p { margin: 0; max-width: 560px; line-height: 1.6; }
+footer nav { display: flex; gap: 16px; }
+
+@media (min-width: 760px) {
+  .shell { padding: 0 32px 64px; }
+  .top { margin: 0 -32px; padding: 0 32px; }
+  .hero { padding-top: 96px; }
+  .links { grid-template-columns: 1fr 1fr; }
+  .links a:nth-child(2) { border-top: 0; }
+  .links a:nth-child(even) { border-left: 1px solid var(--line); }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .steps li { border-top: 0; grid-template-columns: 1fr; gap: 10px; }
+  .steps li + li { border-left: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .hint.keys { display: none; }
+  .stats b { font-size: 19px; }
+  .stats div { padding: 12px; }
+}
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <a class="wordmark" href="#"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2.5" opacity=".45"/><path d="M2 8h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Below</a>
+    <div class="top-right">
+      <nav class="nav"><a href="#" aria-current="page">Watch</a><a href="#">Auto-hold</a></nav>
+      <button class="theme" type="button" aria-label="Toggle dark mode"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="pill"><i></i>Free, no account, checked hourly</span>
+    <h1><b>Set your price.</b> We watch the fare.</h1>
+
+    <form id="watch" novalidate>
+      <div class="sentence">
+        Fly from <span class="f"><input id="from" value="Berlin" size="6" aria-label="From"><span class="sug" id="sug" role="listbox"><span class="o" aria-selected="true"><b>BER</b>Berlin Brandenburg</span><span class="o"><b>BGO</b>Bergen, Norway</span></span></span>
+        to <span class="f"><input value="Lisbon" size="6" aria-label="To"><span class="p">,</span></span>
+        <span class="f"><button type="button" class="tw" id="trip" aria-label="Trip type, return">and back</button><span class="p">,</span></span>
+        leaving between <span class="f"><input value="8 Jan" size="5" aria-label="Earliest"></span>
+        and <span class="f"><input value="10 Mar" size="6" aria-label="Latest"></span><span class="nights">, for <span class="f"><input value="3" size="1" inputmode="numeric" aria-label="Minimum nights"></span> to <span class="f"><input value="10" size="2" inputmode="numeric" aria-label="Maximum nights"></span> nights,</span>
+        <span class="f"><button type="button" class="tw" id="direct" aria-pressed="true">direct only</button><span class="p">,</span></span>
+        for under <span class="f"><span class="pre">€</span><input value="80" size="2" inputmode="numeric" aria-label="Maximum price"><select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option></select><span class="p">.</span></span>
+      </div>
+
+      <div class="bar">
+        <button class="btn" type="submit">Start watching <kbd>&#8629;</kbd></button>
+        <span class="hint keys"><kbd>Tab</kbd> next field</span>
+        <span class="hint keys"><kbd>Space</kbd> flip a choice</span>
+        <p class="explain">We check every hour. When it drops below your price, you get a booking link on Telegram, as a notification or by email.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="sec" id="after" aria-labelledby="after-h">
+    <div class="sec-h"><h2 id="after-h">After you start</h2><span>preview</span></div>
+    <div class="panel">
+      <div class="p-head">
+        <span class="status"><i></i>Watching</span>
+        <span class="p-route">BER<span>to</span>LIS</span>
+        <span class="p-limit">Alert below €80</span>
+      </div>
+      <div class="stats">
+        <div><small>Lowest now</small><b>€73</b></div>
+        <div><small>Usually</small><b>€116</b></div>
+        <div class="ok"><small>Difference</small><b>37% less</b></div>
+      </div>
+      <div class="ch-h"><h3>How should we tell you?</h3><span>Required</span></div>
+      <div class="opts">
+        <div class="opt"><div class="n"><b>Telegram</b><small>A message with the booking link</small></div><button class="sbtn" type="button" data-k="t" data-done="Opened">Connect <kbd>T</kbd></button></div>
+        <div class="opt"><div class="n"><b>Notifications</b><small>On this device</small></div><button class="sbtn" type="button" data-k="n" data-done="On">Turn on <kbd>N</kbd></button></div>
+        <form class="opt" id="email"><span class="lbl">Email</span><input id="em" type="email" placeholder="you@example.com" aria-label="Email"><button class="sbtn" data-done="Check inbox">Save</button></form>
+      </div>
+      <p class="need" id="need">Pick at least one. Without it, the alert has nowhere to go.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="trip-h">
+    <div class="sec-h"><h2 id="trip-h">For your trip to Lisbon</h2><span>partners</span></div>
+    <nav class="links">
+      <a href="#"><span class="t">Mobile data</span><span class="d">eSIM for Portugal</span><span class="arr">&#8599;</span></a>
+      <a href="#"><span class="t">Airport transfer</span><span class="d">LIS to the centre</span><span class="arr">&#8599;</span></a>
+      <a href="#"><span class="t">Things to do</span><span class="d">Tours and tickets</span><span class="arr">&#8599;</span></a>
+      <a href="#"><span class="t">Car rental</span><span class="d">Pick up at LIS</span><span class="arr">&#8599;</span></a>
+      <a href="#"><span class="t">Hotels</span><span class="d">For your dates</span><span class="arr">&#8599;</span></a>
+      <a href="#"><span class="t">Compare on Kiwi.com</span><span class="d">Other dates</span><span class="arr">&#8599;</span></a>
+    </nav>
+  </section>
+
+  <section class="sec" aria-labelledby="how-h">
+    <div class="sec-h"><h2 id="how-h">How it works</h2></div>
+    <ol class="steps">
+      <li><span class="x">01</span><div><b>Tell us the trip</b><span>Route, a date window and your maximum price.</span></div></li>
+      <li><span class="x">02</span><div><b>We check every hour</b><span>Hundreds of airlines and agencies, worldwide.</span></div></li>
+      <li><span class="x">03</span><div><b>You book in one tap</b><span>The alert opens checkout with that exact flight.</span></div></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>Free. Prices come from recent searches and are confirmed on the booking page. Bags and seats are extra. Some links are affiliate links, which keep Below free. Not affiliated with any airline.</p>
+    <nav><a href="#">Impressum</a><a href="#">Datenschutz</a></nav>
+  </footer>
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  document.querySelector('.theme').addEventListener('click', function () {
+    var cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    root.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  });
+  // Autosize fallback where field-sizing is unsupported
+  if (!CSS.supports('field-sizing', 'content')) {
+    document.querySelectorAll('.f input').forEach(function (i) {
+      var fit = function () { i.size = Math.max(1, i.value.length || (i.placeholder || '').length); };
+      i.addEventListener('input', fit); fit();
+    });
+  }
+  var trip = document.getElementById('trip');
+  trip.addEventListener('click', function () {
+    var ret = trip.textContent === 'one way';
+    trip.textContent = ret ? 'and back' : 'one way';
+    trip.setAttribute('aria-label', 'Trip type, ' + (ret ? 'return' : 'one way'));
+    document.querySelector('.nights').hidden = !ret;
+  });
+  var direct = document.getElementById('direct');
+  direct.addEventListener('click', function () {
+    var on = direct.getAttribute('aria-pressed') !== 'true';
+    direct.setAttribute('aria-pressed', on);
+    direct.textContent = on ? 'direct only' : 'with stops if cheaper';
+  });
+  var sug = document.getElementById('sug'), from = document.getElementById('from');
+  from.addEventListener('focus', function () { sug.hidden = false; });
+  from.addEventListener('blur', function () { sug.hidden = true; });
+  sug.hidden = true;
+  document.getElementById('watch').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('after').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  var need = document.getElementById('need');
+  function done(c) { c.textContent = c.dataset.done; c.classList.add('done'); need.textContent = 'Set. The link will reach you there.'; need.classList.add('ok'); }
+  document.querySelectorAll('.sbtn').forEach(function (c) {
+    c.addEventListener('click', function (e) {
+      if (c.closest('form')) { e.preventDefault(); var em = document.getElementById('em'); if (!em.value) { em.focus(); return; } }
+      done(c);
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    var b = document.querySelector('.sbtn[data-k="' + e.key.toLowerCase() + '"]:not(.done)');
+    if (b) done(b);
+  });
+})();
+</script>
+</body>
+</html>

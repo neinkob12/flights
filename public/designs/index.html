@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Below, home page directions</title>
+<style>
+:root { color-scheme: light; --bg: #fff; --fill: #f5f5f7; --ink: #1d1d1f; --ink-2: #6e6e73; --ink-3: #a1a1a6; --line: rgba(0,0,0,.08); --ease: cubic-bezier(0.23,1,0.32,1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #000; --fill: #1c1c1e; --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(255,255,255,.1); } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #000; --fill: #1c1c1e; --ink: #f5f5f7; --ink-2: #98989d; --ink-3: #636366; --line: rgba(255,255,255,.1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+.shell { max-width: 640px; margin: 0 auto; padding: 0 20px 64px; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+.top b { font-weight: 600; letter-spacing: -0.025em; }
+.theme { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--fill); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 160ms var(--ease); }
+.theme:active { transform: scale(0.94); }
+h1 { font-size: 34px; letter-spacing: -0.035em; line-height: 1.1; margin: 40px 0 8px; font-weight: 600; }
+p.lede { color: var(--ink-2); margin: 0 0 28px; }
+ol { list-style: none; margin: 0; padding: 0; background: var(--fill); border-radius: 14px; }
+li + li { border-top: 1px solid var(--line); }
+a { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 8px; align-items: center; padding: 14px 16px; text-decoration: none; color: inherit; transition: background-color 150ms ease; }
+li:first-child a { border-radius: 14px 14px 0 0; } li:last-child a { border-radius: 0 0 14px 14px; }
+@media (hover: hover) { a:hover { background: rgba(127,127,127,.08); } }
+a:active { transform: scale(0.99); }
+.k { color: var(--ink-3); font-variant-numeric: tabular-nums; grid-row: 1 / span 2; align-self: start; padding-top: 1px; }
+.t { font-weight: 500; }
+.d { grid-column: 2; color: var(--ink-2); font-size: 14px; }
+.chev { grid-column: 3; grid-row: 1 / span 2; width: 7px; height: 7px; border: solid var(--ink-3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.note { font-size: 12px; color: var(--ink-3); margin-top: 20px; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top"><b>Below</b><button class="theme" type="button" aria-label="Toggle dark mode"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button></header>
+  <h1>Five directions for the home page</h1>
+  <p class="lede">Same content in each: hero, watch form, the state after you start, trip extras, how it works and the footer. Each supports light and dark.</p>
+  <ol>
+    <li><a href="a-refined.html"><span class="k">A</span><span class="t">Refined</span><span class="chev"></span><span class="d">The current iOS grouped list, tightened, with an example price card in the hero.</span></a></li>
+    <li><a href="b-editorial.html"><span class="k">B</span><span class="t">Editorial</span><span class="chev"></span><span class="d">Large serif headline, hairline rules and numbered sections, like a printed magazine.</span></a></li>
+    <li><a href="c-ticket.html"><span class="k">C</span><span class="t">Ticket</span><span class="chev"></span><span class="d">Form and result as monochrome boarding passes with a perforated stub and monospace codes.</span></a></li>
+    <li><a href="d-sentence.html"><span class="k">D</span><span class="t">Sentence</span><span class="chev"></span><span class="d">One fill-in sentence as the form, keyboard first, with Linear-like panels below.</span></a></li>
+    <li><a href="e-live.html"><span class="k">E</span><span class="t">Live price</span><span class="chev"></span><span class="d">A large price counting down and a sparkline crossing your dashed limit, form beneath.</span></a></li>
+  </ol>
+  <p class="note">Static prototypes. Screenshots are in the screens folder.</p>
+</div>
+<script>
+document.querySelector('.theme').addEventListener('click', function () {
+  var r = document.documentElement, cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  r.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

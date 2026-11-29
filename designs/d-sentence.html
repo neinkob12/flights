@@ -69,6 +69,7 @@ h1 b { color: var(--ink); font-weight: 500; }
 .f input:focus, .f select:focus, .tw:focus-visible { border-bottom: 2px solid var(--ink); background: var(--hover); border-radius: 4px 4px 0 0; }
 .f input::placeholder { color: var(--ink-3); }
 .f .pre { color: var(--ink); }
+.f .p { color: var(--ink-3); }
 .tw { cursor: pointer; border-bottom-style: dashed; }
 .tw:active { transform: scale(0.98); }
 .f select { appearance: none; -webkit-appearance: none; cursor: pointer; font-size: .5em; vertical-align: middle; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 6px; padding: 2px 6px; margin-left: 6px; letter-spacing: 0; font-family: var(--mono); }
@@ -186,12 +187,12 @@ input[type="number"] { -moz-appearance: textfield; }
     <form id="watch" novalidate>
       <div class="sentence">
         Fly from <span class="f"><input id="from" value="Berlin" size="6" aria-label="From"><span class="sug" id="sug" role="listbox"><span class="o" aria-selected="true"><b>BER</b>Berlin Brandenburg</span><span class="o"><b>BGO</b>Bergen, Norway</span></span></span>
-        to <span class="f"><input value="Lisbon" size="6" aria-label="To"></span>,
-        <span class="f"><button type="button" class="tw" id="trip" aria-label="Trip type, return">and back</button></span>,
+        to <span class="f"><input value="Lisbon" size="6" aria-label="To"><span class="p">,</span></span>
+        <span class="f"><button type="button" class="tw" id="trip" aria-label="Trip type, return">and back</button><span class="p">,</span></span>
         leaving between <span class="f"><input value="8 Jan" size="5" aria-label="Earliest"></span>
-        and <span class="f"><input value="10 Mar" size="6" aria-label="Latest"></span><span class="nights">, for <span class="f"><input value="3" size="1" inputmode="numeric" aria-label="Minimum nights"></span> to <span class="f"><input value="10" size="2" inputmode="numeric" aria-label="Maximum nights"></span> nights</span>,
-        <span class="f"><button type="button" class="tw" id="direct" aria-pressed="true">direct only</button></span>,
-        for under <span class="f"><span class="pre">€</span><input value="80" size="2" inputmode="numeric" aria-label="Maximum price"><select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option></select></span>.
+        and <span class="f"><input value="10 Mar" size="6" aria-label="Latest"></span><span class="nights">, for <span class="f"><input value="3" size="1" inputmode="numeric" aria-label="Minimum nights"></span> to <span class="f"><input value="10" size="2" inputmode="numeric" aria-label="Maximum nights"></span> nights,</span>
+        <span class="f"><button type="button" class="tw" id="direct" aria-pressed="true">direct only</button><span class="p">,</span></span>
+        for under <span class="f"><span class="pre">€</span><input value="80" size="2" inputmode="numeric" aria-label="Maximum price"><select aria-label="Currency"><option>EUR</option><option>USD</option><option>GBP</option></select><span class="p">.</span></span>
       </div>
 
       <div class="bar">

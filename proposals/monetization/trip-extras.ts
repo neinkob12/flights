@@ -209,8 +209,8 @@ export async function place(code: string): Promise<Place | null> {
     return {
       code,
       cityCode: (airport ? hit.city_code : hit.code) || code,
-      // "Denpasar (Bali)" -> "Denpasar"
-      city: ((airport ? hit.city_name : null) ?? hit.name).replace(/\s*\(.*\)\s*$/, ""),
+      // "Denpasar (Bali)" -> "Bali": the name people search for on activity sites.
+      city: ((airport ? hit.city_name : null) ?? hit.name).replace(/^.*\((.+)\)\s*$/, "$1"),
       country: hit.country_name,
       countryCode: hit.country_code,
       lat: hit.coordinates?.lat ?? null,
