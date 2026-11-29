@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { PlaceInput } from "./PlaceInput";
 import { AlertChannels } from "./AlertChannels";
 import type { Channels } from "@/lib/channels";
@@ -18,8 +18,10 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const fmt = (n: number, c: string) =>
   new Intl.NumberFormat("en", { style: "currency", currency: c.toUpperCase(), maximumFractionDigits: 0 }).format(n);
 
-export function WatchForm({ channels }: { channels: Channels }) {
+export function WatchForm({ channels, defaultCurrency = "eur" }: { channels: Channels; defaultCurrency?: string }) {
   const now = Date.now();
+  const [reachable, setReachable] = useState(false);
+  const onChannels = useCallback((v: boolean) => setReachable(v), []);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [tripType, setTripType] = useState<"return" | "one_way">("return");
@@ -29,7 +31,7 @@ export function WatchForm({ channels }: { channels: Channels }) {
   const [nightsMax, setNightsMax] = useState("10");
   const [direct, setDirect] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
-  const [currency, setCurrency] = useState("eur");
+  const [currency, setCurrency] = useState(defaultCurrency);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -100,13 +102,16 @@ export function WatchForm({ channels }: { channels: Channels }) {
           </div>
         )}
 
-        <p className="section-label">How should we tell you?</p>
-        <AlertChannels watchId={result.id} token={result.manageToken} channels={channels} telegramUrl={result.telegramUrl} />
+        <p className="section-label">Last step: how should we tell you?</p>
+        <AlertChannels watchId={result.id} token={result.manageToken} channels={channels} telegramUrl={result.telegramUrl} onChange={onChannels} />
+        <p className="caption" style={{ margin: "10px 16px 0" }}>
+          {reachable ? "You are all set. We check every hour." : "Choose at least one, otherwise we cannot reach you."}
+        </p>
 
-        <Stays city={result.city} stays={result.stays} />
+        {reachable && <Stays city={result.city} stays={result.stays} />}
 
         <div className="actions">
-          <button className="btn link" onClick={() => setResult(null)}>Watch another flight</button>
+          <button className="btn link" onClick={() => { setResult(null); setReachable(false); }}>Watch another flight</button>
         </div>
         <p className="caption" style={{ marginTop: 8 }}>
           Keep your <a href={result.manageUrl}>manage link</a> to change alerts, pause or stop.

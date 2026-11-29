@@ -20,6 +20,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const update = (patch: Partial<Watch>) => db().from(T.watches).update(patch).eq("id", id);
 
   switch (b.action) {
+    case "status":
+      return NextResponse.json({
+        telegram: Boolean(w.telegram_chat_id),
+        push: Boolean(w.push_subscription),
+        email: Boolean(w.email && w.email_confirmed),
+        emailPending: Boolean(w.email && !w.email_confirmed),
+      });
+
     case "stop":
     case "resume":
       await update({ active: b.action === "resume" });

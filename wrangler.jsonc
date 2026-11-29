@@ -1,11 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "below",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "workers_dev": true,
+  "triggers": { "crons": ["7 * * * *"] },
   "observability": { "enabled": true },
   // Public settings. Secrets (FS_DB_SECRET, CRON_SECRET, TELEGRAM_*, TRAVELPAYOUTS_TOKEN,
   // VAPID_PRIVATE_KEY, RESEND_API_KEY) live in the Cloudflare dashboard, not here.

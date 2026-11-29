@@ -30,15 +30,30 @@ const pushHint: Partial<Record<PushState, string>> = {
   error: "Could not turn on notifications. Try again.",
 };
 
-export function AlertChannels({ watchId, token, channels, telegramUrl, connected }: {
+export function AlertChannels({ watchId, token, channels, telegramUrl, connected, onChange }: {
   watchId: string; token: string; channels: Channels; telegramUrl: string | null;
   connected?: { telegram?: boolean; push?: boolean; email?: string | null };
+  onChange?: (anyConnected: boolean) => void;
 }) {
   const [push, setPush] = useState<PushState>(connected?.push ? "on" : "idle");
   const [email, setEmail] = useState(connected?.email ?? "");
   const [emailState, setEmailState] = useState<EmailState>(connected?.email ? "on" : "idle");
   const [emailError, setEmailError] = useState("");
   const [tgClicked, setTgClicked] = useState(false);
+  const [tgOn, setTgOn] = useState(Boolean(connected?.telegram));
+
+  // After opening Telegram, poll until the bot links this watch.
+  useEffect(() => {
+    if (!tgClicked || tgOn) return;
+    const id = setInterval(async () => {
+      const r = await fetch(`/api/watches/${watchId}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, action: "status" }) }).then((r) => r.json()).catch(() => null);
+      if (r?.telegram) { setTgOn(true); clearInterval(id); }
+    }, 2500);
+    return () => clearInterval(id);
+  }, [tgClicked, tgOn, watchId, token]);
+
+  const anyOn = tgOn || push === "on" || emailState === "sent" || emailState === "on";
+  useEffect(() => { onChange?.(anyOn); }, [anyOn, onChange]);
 
   useEffect(() => { if (!connected?.push) setPush(detectPush()); }, [connected?.push]);
 
@@ -78,11 +93,9 @@ export function AlertChannels({ watchId, token, channels, telegramUrl, connected
           <div className="row">
             <span className="label">Telegram</span>
             <div className="value">
-              {connected?.telegram ? <span className="caption">Connected</span> : (
-                <a className="chip" href={telegramUrl} target="_blank" rel="noopener" onClick={() => setTgClicked(true)}>
-                  {tgClicked ? "Opened" : "Connect"}
-                </a>
-              )}
+              {tgOn ? <span className="caption">Connected</span>
+                : tgClicked ? <><span className="caption">Tap Start in Telegram</span><span className="spinner" /></>
+                : <a className="chip" href={telegramUrl} target="_blank" rel="noopener" onClick={() => setTgClicked(true)}>Connect</a>}
             </div>
           </div>
         )}

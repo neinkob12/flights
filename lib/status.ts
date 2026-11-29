@@ -7,6 +7,6 @@ export function setupStatus() {
     { name: "Browser notifications", ok: has("VAPID_PUBLIC_KEY") && has("VAPID_PRIVATE_KEY"), what: "Push alerts on Android, desktop and iPhone home screen" },
     { name: "Email (Resend)", ok: has("RESEND_API_KEY") && has("EMAIL_FROM"), what: "Optional email alerts" },
     { name: "Auto-hold demo (Duffel test)", ok: (process.env.DUFFEL_TEST_TOKEN ?? "").startsWith("duffel_test_"), what: "The /demo page" },
-    { name: "Hourly checks", ok: has("CRON_SECRET"), what: "Triggered by Supabase pg_cron" },
+    { name: "Hourly checks", ok: has("CRON_SECRET"), what: "Cloudflare cron, every hour at :07" },
   ];
 }
