@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Below · Color schemes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Manrope, -apple-system, system-ui, sans-serif; background: #EDE8DF; color: #2A2520; -webkit-font-smoothing: antialiased; }
+  header { max-width: 1240px; margin: 0 auto; padding: 32px 20px 8px; }
+  header h1 { font-size: 28px; letter-spacing: -0.03em; margin: 0; }
+  header p { color: #6F665C; margin: 6px 0 0; }
+  .grid { max-width: 1240px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+  .scheme { background: var(--bg); color: var(--ink); border-radius: 24px; padding: 20px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 12px 32px -16px rgba(60,40,20,.25); }
+  .name { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .name b { font-size: 17px; letter-spacing: -0.02em; }
+  .name span { font-size: 12px; color: var(--muted); }
+  .swatches { display: flex; gap: 6px; margin-bottom: 16px; }
+  .swatches i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+
+  .brand { font-weight: 800; letter-spacing: -0.03em; font-size: 18px; margin-bottom: 4px; }
+  .brand em { font-style: normal; color: var(--accent); }
+  .h { font-size: 26px; line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; margin: 6px 0 14px; }
+
+  .tabs { display: flex; gap: 4px; background: var(--fill); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .tabs b { flex: 1; text-align: center; font-size: 13px; font-weight: 600; padding: 8px 0; border-radius: 9px; color: var(--muted); }
+  .tabs b.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(60,40,20,.12); }
+
+  .card { background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .field { padding: 10px 14px; position: relative; }
+  .field + .field { border-top: 1px solid var(--line); }
+  .field small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .field div { font-size: 16px; font-weight: 600; margin-top: 2px; }
+  .field div span { color: var(--muted); font-weight: 500; }
+  .swap { position: absolute; right: 14px; top: 50%; width: 30px; height: 30px; margin-top: 8px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 14px; color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .chip { font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 99px; background: var(--fill); color: var(--ink); }
+  .chip.on { background: var(--accent); color: var(--accent-ink); }
+
+  .cal { background: var(--surface); border-radius: 16px; padding: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .cal .m { font-size: 13px; font-weight: 700; margin: 0 0 8px 2px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .days .d { padding: 5px 0 4px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+  .days .d small { display: block; font-size: 9.5px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+  .days .d.low small { color: var(--good); }
+  .days .d.sel { background: var(--accent); color: var(--accent-ink); }
+  .days .d.sel small { color: var(--accent-ink); opacity: .85; }
+  .days .d.range { background: var(--accent-soft); border-radius: 0; }
+  .days .w { font-size: 10px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+
+  .insight { margin: 12px 0; background: var(--surface); border-radius: 16px; padding: 14px; box-shadow: 0 0 0 1px var(--line); }
+  .insight .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .insight .big { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); }
+  .bar { position: relative; height: 6px; border-radius: 6px; margin: 10px 0 6px; background: linear-gradient(90deg, var(--good) 0 33%, var(--mid) 33% 66%, var(--high) 66% 100%); opacity: .85; }
+  .bar i { position: absolute; top: -4px; left: 24%; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--ink); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--good); }
+
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font: inherit; font-weight: 700; font-size: 15px; background: var(--accent); color: var(--accent-ink); text-align: center; }
+  .btn2 { margin-top: 8px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pick a color scheme</h1>
+  <p>Four warm, light directions. Same components in each: tabs, search, flexible dates, calendar with prices, price insight, buttons.</p>
+</header>
+<div class="grid">
+
+<!-- 1 -->
+<section class="scheme" style="--bg:#F4EEE3;--surface:#FFFCF6;--fill:#EBE3D5;--ink:#2B241D;--muted:#857A6C;--line:rgba(70,50,30,.10);--line-strong:rgba(70,50,30,.22);--accent:#C35A2E;--accent-ink:#FFF8F1;--accent-soft:#F3D9C8;--good:#3F7D4E;--mid:#D9A441;--high:#C35A2E">
+  <div class="name"><b>1 · Sand & Terracotta</b><span>warm, Mediterranean</span></div>
+  <div class="swatches"><i style="background:#F4EEE3"></i><i style="background:#FFFCF6"></i><i style="background:#2B241D"></i><i style="background:#C35A2E"></i><i style="background:#3F7D4E"></i></div>
+  <div class="brand">Below<em>.</em></div>
+  <div class="h">Set your price.<br>We watch the fare.</div>
+  <div class="tabs"><b class="on">Flights</b><b>Hotels</b><b>Packages</b></div>
+  <div class="card">
+    <div class="field"><small>From</small><div>Berlin <span>BER</span></div><span class="swap">⇅</span></div>
+    <div class="field"><small>To</small><div>Anywhere</div></div>
+  </div>
+  <div class="chips"><span class="chip">Exact</span><span class="chip on">±3 days</span><span class="chip">±7 days</span><span class="chip">Direct only</span></div>
+  <div class="cal"><div class="m">January 2027</div><div class="days">
+    <span class="w">M</span><span class="w">T</span><span class="w">W</span><span class="w">T</span><span class="w">F</span><span class="w">S</span><span class="w">S</span>
+    <span class="d">11<small>€92</small></span><span class="d low">12<small>€73</small></span><span class="d sel">13<small>€79</small></span><span class="d range">14<small>€88</small></span><span class="d range">15<small>€95</small></span><span class="d sel">16<small>€110</small></span><span class="d">17<small>€124</small></span>
+  </div></div>
+  <div class="insight"><div class="row"><span>Lowest now</span><span>Usually €116</span></div><div class="big">€73</div><div class="bar"><i></i></div><span class="tag">37% below usual</span></div>
+  <button class="btn">Alert me under €80</button><button class="btn btn2">Change price</button>
+</section>
+
+<!-- 2 -->
+<section class="scheme" style="--bg:#F2EFE6;--surface:#FDFBF5;--fill:#E6E2D4;--ink:#23261E;--muted:#7C7F70;--line:rgba(40,45,30,.10);--line-strong:rgba(40,45,30,.22);--accent:#4F5D33;--accent-ink:#F7F6EE;--accent-soft:#DCE0CB;--good:#4F7A3A;--mid:#C9A54A;--high:#B8623A">
+  <div class="name"><b>2 · Linen & Olive</b><span>calm, natural</span></div>
+  <div class="swatches"><i style="background:#F2EFE6"></i><i style="background:#FDFBF5"></i><i style="background:#23261E"></i><i style="background:#4F5D33"></i><i style="background:#C9A54A"></i></div>
+  <div class="brand">Below<em>.</em></div>
+  <div class="h">Set your price.<br>We watch the fare.</div>
+  <div class="tabs"><b class="on">Flights</b><b>Hotels</b><b>Packages</b></div>
+  <div class="card">
+    <div class="field"><small>From</small><div>Berlin <span>BER</span></div><span class="swap">⇅</span></div>
+    <div class="field"><small>To</small><div>Lisbon <span>LIS</span></div></div>
+  </div>
+  <div class="chips"><span class="chip">Exact</span><span class="chip on">±3 days</span><span class="chip">±7 days</span><span class="chip">Direct only</span></div>
+  <div class="cal"><div class="m">January 2027</div><div class="days">
+    <span class="w">M</span><span class="w">T</span><span class="w">W</span><span class="w">T</span><span class="w">F</span><span class="w">S</span><span class="w">S</span>
+    <span class="d">11<small>€92</small></span><span class="d low">12<small>€73</small></span><span class="d sel">13<small>€79</small></span><span class="d range">14<small>€88</small></span><span class="d range">15<small>€95</small></span><span class="d sel">16<small>€110</small></span><span class="d">17<small>€124</small></span>
+  </div></div>
+  <div class="insight"><div class="row"><span>Lowest now</span><span>Usually €116</span></div><div class="big">€73</div><div class="bar"><i></i></div><span class="tag">37% below usual</span></div>
+  <button class="btn">Alert me under €80</button><button class="btn btn2">Change price</button>
+</section>
+
+<!-- 3 -->
+<section class="scheme" style="--bg:#F6F1E9;--surface:#FFFDF9;--fill:#ECE5D9;--ink:#1F2431;--muted:#7A7568;--line:rgba(30,36,50,.10);--line-strong:rgba(30,36,50,.22);--accent:#2E4C8C;--accent-ink:#F6F4EE;--accent-soft:#D6DEEE;--good:#2F7A5A;--mid:#D6A54A;--high:#C0593A">
+  <div class="name"><b>3 · Paper & Ink Blue</b><span>trustworthy, travel-classic</span></div>
+  <div class="swatches"><i style="background:#F6F1E9"></i><i style="background:#FFFDF9"></i><i style="background:#1F2431"></i><i style="background:#2E4C8C"></i><i style="background:#2F7A5A"></i></div>
+  <div class="brand">Below<em>.</em></div>
+  <div class="h">Set your price.<br>We watch the fare.</div>
+  <div class="tabs"><b class="on">Flights</b><b>Hotels</b><b>Packages</b></div>
+  <div class="card">
+    <div class="field"><small>From</small><div>Berlin <span>BER</span></div><span class="swap">⇅</span></div>
+    <div class="field"><small>To</small><div>Lisbon <span>LIS</span></div></div>
+  </div>
+  <div class="chips"><span class="chip">Exact</span><span class="chip on">±3 days</span><span class="chip">±7 days</span><span class="chip">Direct only</span></div>
+  <div class="cal"><div class="m">January 2027</div><div class="days">
+    <span class="w">M</span><span class="w">T</span><span class="w">W</span><span class="w">T</span><span class="w">F</span><span class="w">S</span><span class="w">S</span>
+    <span class="d">11<small>€92</small></span><span class="d low">12<small>€73</small></span><span class="d sel">13<small>€79</small></span><span class="d range">14<small>€88</small></span><span class="d range">15<small>€95</small></span><span class="d sel">16<small>€110</small></span><span class="d">17<small>€124</small></span>
+  </div></div>
+  <div class="insight"><div class="row"><span>Lowest now</span><span>Usually €116</span></div><div class="big">€73</div><div class="bar"><i></i></div><span class="tag">37% below usual</span></div>
+  <button class="btn">Alert me under €80</button><button class="btn btn2">Change price</button>
+</section>
+
+<!-- 4 -->
+<section class="scheme" style="--bg:#FBF0E8;--surface:#FFFAF6;--fill:#F3E1D5;--ink:#2F2420;--muted:#8F7A70;--line:rgba(80,40,30,.10);--line-strong:rgba(80,40,30,.22);--accent:#E0603F;--accent-ink:#FFF7F2;--accent-soft:#F8D3C4;--good:#4E8A6A;--mid:#E2A84B;--high:#C8502F">
+  <div class="name"><b>4 · Peach & Coral</b><span>friendly, energetic</span></div>
+  <div class="swatches"><i style="background:#FBF0E8"></i><i style="background:#FFFAF6"></i><i style="background:#2F2420"></i><i style="background:#E0603F"></i><i style="background:#4E8A6A"></i></div>
+  <div class="brand">Below<em>.</em></div>
+  <div class="h">Set your price.<br>We watch the fare.</div>
+  <div class="tabs"><b class="on">Flights</b><b>Hotels</b><b>Packages</b></div>
+  <div class="card">
+    <div class="field"><small>From</small><div>Berlin <span>BER</span></div><span class="swap">⇅</span></div>
+    <div class="field"><small>To</small><div>Lisbon <span>LIS</span></div></div>
+  </div>
+  <div class="chips"><span class="chip">Exact</span><span class="chip on">±3 days</span><span class="chip">±7 days</span><span class="chip">Direct only</span></div>
+  <div class="cal"><div class="m">January 2027</div><div class="days">
+    <span class="w">M</span><span class="w">T</span><span class="w">W</span><span class="w">T</span><span class="w">F</span><span class="w">S</span><span class="w">S</span>
+    <span class="d">11<small>€92</small></span><span class="d low">12<small>€73</small></span><span class="d sel">13<small>€79</small></span><span class="d range">14<small>€88</small></span><span class="d range">15<small>€95</small></span><span class="d sel">16<small>€110</small></span><span class="d">17<small>€124</small></span>
+  </div></div>
+  <div class="insight"><div class="row"><span>Lowest now</span><span>Usually €116</span></div><div class="big">€73</div><div class="bar"><i></i></div><span class="tag">37% below usual</span></div>
+  <button class="btn">Alert me under €80</button><button class="btn btn2">Change price</button>
+</section>
+
+</div>
+</body>
+</html>
