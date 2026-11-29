@@ -2,6 +2,7 @@ import { db, type Watch, T } from "./db";
 import { cheapestFare, type Fare } from "./prices";
 import { sendTelegram } from "./telegram";
 import { sendEmail, emailEnabled } from "./email";
+import { sendPush, pushEnabled } from "./push";
 import { appUrl } from "./env";
 import { money, day, escapeHtml, LOCK_TIPS } from "./format";
 
@@ -38,6 +39,21 @@ export async function alertWatch(w: Watch, fare: Fare): Promise<string[]> {
       channels.push("telegram");
     } catch (e) {
       console.error("telegram failed", w.id, e);
+    }
+  }
+
+  if (w.push_subscription && pushEnabled()) {
+    try {
+      const r = await sendPush(w.push_subscription, {
+        title: `${route(w)} is ${price}`,
+        body: `${when}, ${fare.airline}, ${stops}. Tap to book.`,
+        url: fare.bookingUrl,
+        tag: `watch-${w.id}`,
+      });
+      if (r === "gone") await db().from(T.watches).update({ push_subscription: null }).eq("id", w.id);
+      else channels.push("push");
+    } catch (e) {
+      console.error("push failed", w.id, e);
     }
   }
 

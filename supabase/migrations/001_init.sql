@@ -86,3 +86,6 @@ create policy fs_alerts_app on public.fs_alerts for all to anon, authenticated
 --     timeout_milliseconds := 55000
 --   );
 -- $$);
+
+-- 002: browser push
+alter table public.fs_watches add column if not exists push_subscription jsonb;

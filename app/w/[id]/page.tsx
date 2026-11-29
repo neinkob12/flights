@@ -2,6 +2,8 @@ import { db, type Watch, T } from "@/lib/db";
 import { money } from "@/lib/format";
 import { telegramStartLink } from "@/lib/telegram";
 import { ManageButtons } from "./ManageButtons";
+import { AlertChannels } from "@/components/AlertChannels";
+import { channels } from "@/lib/channels";
 
 export const dynamic = "force-dynamic";
 
@@ -40,15 +42,11 @@ export default async function ManagePage({ params, searchParams }: {
       </div>
 
       <p className="section-label">Alerts</p>
-      <div className="group">
-        <div className="row"><span className="label">Telegram</span><span className="value caption">{w.telegram_chat_id ? "Connected" : "Not connected"}</span></div>
-        {w.email && <div className="row"><span className="label">Email</span><span className="value caption">{w.email_confirmed || confirmed ? "Confirmed" : "Waiting for confirmation"}</span></div>}
-      </div>
+      <AlertChannels watchId={w.id} token={w.manage_token} channels={channels()}
+        telegramUrl={process.env.TELEGRAM_BOT_USERNAME ? telegramStartLink(w.id, w.manage_token) : null}
+        connected={{ telegram: Boolean(w.telegram_chat_id), push: Boolean(w.push_subscription), email: w.email && (w.email_confirmed || confirmed) ? w.email : null }} />
 
       <div className="actions">
-        {!w.telegram_chat_id && process.env.TELEGRAM_BOT_USERNAME && (
-          <a className="btn" href={telegramStartLink(w.id, w.manage_token)} target="_blank" rel="noopener">Connect Telegram</a>
-        )}
         <ManageButtons id={w.id} token={w.manage_token} active={w.active} />
       </div>
     </section>

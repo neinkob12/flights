@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { PlaceInput } from "./PlaceInput";
+import { AlertChannels } from "./AlertChannels";
+import type { Channels } from "@/lib/channels";
 
 const CURRENCIES = ["eur", "usd", "gbp", "chf", "cad", "aud", "pln", "sek", "nok", "dkk", "inr", "brl", "mxn", "try", "jpy"];
 
 type Result = {
-  id: string; manageUrl: string; telegramUrl: string | null; emailPending: boolean; underTarget: boolean;
+  id: string; manageUrl: string; manageToken: string; telegramUrl: string | null; underTarget: boolean;
   current: { price: number; bookingUrl: string; departAt: string; returnAt: string | null } | null;
 };
 
@@ -13,7 +15,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const fmt = (n: number, c: string) =>
   new Intl.NumberFormat("en", { style: "currency", currency: c.toUpperCase(), maximumFractionDigits: 0 }).format(n);
 
-export function WatchForm() {
+export function WatchForm({ channels }: { channels: Channels }) {
   const now = Date.now();
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
@@ -25,7 +27,6 @@ export function WatchForm() {
   const [direct, setDirect] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
   const [currency, setCurrency] = useState("eur");
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -41,7 +42,7 @@ export function WatchForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ origin, destination, trip_type: tripType, depart_from: from, depart_to: to,
-          nights_min: nightsMin, nights_max: nightsMax, direct_only: direct, max_price: maxPrice, currency, email }),
+          nights_min: nightsMin, nights_max: nightsMax, direct_only: direct, max_price: maxPrice, currency }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Something went wrong.");
@@ -77,23 +78,22 @@ export function WatchForm() {
           )}
         </div>
 
-        <div className="actions">
-          {result.underTarget && result.current && (
+        {result.underTarget && result.current && (
+          <div className="actions">
             <a className="btn" href={result.current.bookingUrl} target="_blank" rel="noopener">
               Book for {fmt(result.current.price, currency)}
             </a>
-          )}
-          {result.telegramUrl && (
-            <a className={result.underTarget ? "btn secondary" : "btn"} href={result.telegramUrl} target="_blank" rel="noopener">
-              Get alerts on Telegram
-            </a>
-          )}
+          </div>
+        )}
+
+        <p className="section-label">How should we tell you?</p>
+        <AlertChannels watchId={result.id} token={result.manageToken} channels={channels} telegramUrl={result.telegramUrl} />
+
+        <div className="actions">
           <button className="btn link" onClick={() => setResult(null)}>Watch another flight</button>
         </div>
-
-        {result.emailPending && <p className="caption" style={{ marginTop: 16 }}>Confirm the email we just sent to turn on email alerts.</p>}
-        <p className="caption" style={{ marginTop: 16 }}>
-          Keep your <a href={result.manageUrl}>manage link</a> to pause or stop this watch.
+        <p className="caption" style={{ marginTop: 8 }}>
+          Keep your <a href={result.manageUrl}>manage link</a> to change alerts, pause or stop.
         </p>
       </div>
     );
@@ -143,10 +143,6 @@ export function WatchForm() {
               {CURRENCIES.map((c) => <option key={c} value={c}>{c.toUpperCase()}</option>)}
             </select>
           </div>
-        </div>
-        <div className="row">
-          <span className="label">Email</span>
-          <div className="value"><input type="email" placeholder="Optional" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
         </div>
       </div>
 

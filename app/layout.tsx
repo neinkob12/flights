@@ -4,6 +4,9 @@ import type { Metadata, Viewport } from "next";
 export const metadata: Metadata = {
   title: "Below. Flight price alerts",
   description: "Set your price. Get a booking link the moment your flight drops below it. Free.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/favicon.png", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Below", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

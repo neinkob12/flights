@@ -32,6 +32,7 @@ export type Watch = {
   email: string | null;
   email_confirmed: boolean;
   telegram_chat_id: number | null;
+  push_subscription: PushSubscriptionJSON | null;
   active: boolean;
   last_checked_at: string | null;
   last_price: number | null;
