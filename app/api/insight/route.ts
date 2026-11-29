@@ -11,6 +11,18 @@ export async function POST(req: Request) {
   const w = parsed.value;
   try {
     const r = await searchFares(w);
+    // Short windows have too few days for a reliable "usual" price: compare with ±14 days around them.
+    if (r.typical == null && w.destination !== "ANY") {
+      const shift = (d: string | null, n: number) => d ? new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10) : d;
+      const today = new Date().toISOString().slice(0, 10);
+      const from = shift(w.depart_from, -14)!;
+      const wide = await searchFares({
+        ...w,
+        depart_from: from < today ? today : from, depart_to: shift(w.depart_to, 14)!,
+        return_from: shift(w.return_from, -14), return_to: shift(w.return_to, 14),
+      }).catch(() => null);
+      if (wide?.typical) { r.typical = wide.typical; r.low = wide.low; r.high = wide.high; }
+    }
     const c = r.cheapest;
     const destination = c?.destination ?? (w.destination === "ANY" ? null : w.destination);
     const city = destination ? await placeName(destination) : null;
