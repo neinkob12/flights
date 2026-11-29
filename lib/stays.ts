@@ -41,11 +41,13 @@ async function toPartnerLinks(urls: string[]): Promise<(string | null)[]> {
         marker: Number(marker) || marker, shorten: false,
         links: urls.map((url) => ({ url, sub_id: "below" })),
       }),
-      next: { revalidate: 3600 },
+      cache: "no-store",
     });
     if (!r.ok) { console.error("links api", r.status, await r.text()); return urls.map(() => null); }
     const j = (await r.json()) as { result?: { links?: { url: string; code: string; partner_url?: string }[] } };
     const links = j.result?.links ?? [];
+    const failed = links.filter((l) => l.code !== "success");
+    if (failed.length) console.error("links api partial", JSON.stringify(j).slice(0, 1500));
     return urls.map((u) => links.find((l) => l.url === u && l.code === "success")?.partner_url || null);
   } catch (e) {
     console.error("links api", e);
