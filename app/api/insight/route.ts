@@ -26,17 +26,21 @@ export async function POST(req: Request) {
     const c = r.cheapest;
     const destination = c?.destination ?? (w.destination === "ANY" ? null : w.destination);
     const city = destination ? await placeName(destination) : null;
-    const base = r.typical ?? c?.price ?? null;
-    const round = (n: number) => (n >= 200 ? Math.round(n / 10) * 10 : Math.round(n / 5) * 5);
-    const good = base ? round(Math.min(base * 0.9, c ? Math.max(c.price, base * 0.8) : base * 0.9)) : null;
-    const great = base ? round(base * 0.75) : null;
+    // Suggestions always sit below today's lowest price (and below the usual price).
+    const round = (n: number) => Math.max(1, n >= 200 ? Math.round(n / 10) * 10 : Math.round(n / 5) * 5);
+    const now = c?.price ?? null;
+    const cap = (f: number, g: number) => Math.min(...[now ? now * f : Infinity, r.typical ? r.typical * g : Infinity]);
+    let good = now || r.typical ? round(cap(0.95, 0.85)) : null;
+    let great = now || r.typical ? round(cap(0.85, 0.7)) : null;
+    if (good && now && good >= now) good = round(now * 0.9);
+    if (good && great && great >= good) great = round(good * 0.88);
     let verdict: "low" | "typical" | "high" | null = null;
     if (c && r.low && r.high) verdict = c.price <= r.low ? "low" : c.price >= r.high ? "high" : "typical";
     return NextResponse.json({
       lowest: c ? { price: c.price, departAt: c.departAt, returnAt: c.returnAt, airline: c.airline, transfers: c.transfers, destination: c.destination, bookingUrl: c.bookingUrl } : null,
       city,
       typical: r.typical, low: r.low, high: r.high, samples: r.samples, verdict,
-      presets: good && great ? { good: Math.max(great + 5, good), great } : null,
+      presets: good && great ? { good, great } : null,
     });
   } catch (e) {
     console.error("insight failed", e);
